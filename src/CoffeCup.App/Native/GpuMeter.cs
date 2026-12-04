@@ -20,7 +20,8 @@ internal sealed class GpuMeter : IDisposable
                 && NativeMethods.PdhAddEnglishCounter(_query, @"\GPU Engine(*)\Utilization Percentage", 0, out _counter) == 0;
             if (_available)
             {
-                NativeMethods.PdhCollectQueryData(_query);
+                // The first sample only primes the rate counters.
+                _ = NativeMethods.PdhCollectQueryData(_query);
             }
         }
         catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
@@ -85,7 +86,7 @@ internal sealed class GpuMeter : IDisposable
     {
         if (_available)
         {
-            NativeMethods.PdhCloseQuery(_query);
+            _ = NativeMethods.PdhCloseQuery(_query);
             _available = false;
         }
     }

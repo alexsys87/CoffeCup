@@ -14,8 +14,8 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- Only these satellite assemblies are copied (others come from referenced packages). -->
     <SatelliteResourceLanguages>en;ru</SatelliteResourceLanguages>
-    <!-- CA1822: data-bound members must be instance members. CA1001: app-lifetime singletons. -->
-    <NoWarn>$(NoWarn);CA1822;CA1001</NoWarn>
+    <!-- CA1822: data-bound members must be instance members. CA1001: app-lifetime singletons. WFO0003: WPF reads its DPI awareness from app.manifest. -->
+    <NoWarn>$(NoWarn);CA1822;CA1001;WFO0003</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

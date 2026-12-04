@@ -9,7 +9,7 @@ using CoffeCup.Core.Web;
 namespace CoffeCup.App.Services;
 
 /// <summary>Starts and stops the embedded web server according to <see cref="WebSettings"/>.</summary>
-public sealed class WebHostService : LocalizedViewModel, IAsyncDisposable
+public sealed class WebHostService : LocalizedViewModel, IAsyncDisposable, IDisposable
 {
     private readonly SettingsService _settings;
     private readonly WebServer _server;
@@ -48,7 +48,7 @@ public sealed class WebHostService : LocalizedViewModel, IAsyncDisposable
         }
     }
 
-    public string FirstUrl => Urls.FirstOrDefault() ?? string.Empty;
+    public string FirstUrl => Urls is [var first, ..] ? first : string.Empty;
 
     /// <summary>Applies the current settings (start, restart with other options, or stop).</summary>
     public async Task ApplyAsync()
@@ -79,6 +79,9 @@ public sealed class WebHostService : LocalizedViewModel, IAsyncDisposable
     }
 
     public ValueTask DisposeAsync() => _server.DisposeAsync();
+
+    /// <summary>The DI container disposes synchronously at exit; the server is normally stopped by then.</summary>
+    public void Dispose() => _server.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(3));
 
     private static IEnumerable<IPAddress> LanAddresses()
     {

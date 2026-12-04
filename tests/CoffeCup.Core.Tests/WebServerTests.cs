@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Sockets;
 using System.Net.Http.Json;
 using System.Text.Json;
 using CoffeCup.Core.Web;
@@ -7,6 +8,8 @@ namespace CoffeCup.Core.Tests;
 
 public sealed class WebServerTests
 {
+    private static readonly string[] ExpectedActions = ["timer", "until", "on"];
+
     private sealed class FakeRemote : IAwakeRemote
     {
         public List<RemoteRequest> Requests { get; } = [];
@@ -59,7 +62,7 @@ public sealed class WebServerTests
             var status = await after.Content.ReadFromJsonAsync<JsonElement>();
 
             Assert.True(status.GetProperty("awake").GetBoolean());
-            Assert.Equal(new[] { "timer", "until", "on" }, remote.Requests.Select(r => r.Action));
+            Assert.Equal(ExpectedActions, remote.Requests.Select(r => r.Action));
             Assert.Equal(90, remote.Requests[0].Minutes);
             Assert.Equal(new TimeSpan(7, 30, 0), remote.Requests[1].Until);
         }
@@ -124,6 +127,25 @@ public sealed class WebServerTests
             own.Headers.Add("Origin", client.BaseAddress!.GetLeftPart(UriPartial.Authority));
             Assert.Equal(HttpStatusCode.OK, (await client.SendAsync(own)).StatusCode);
             Assert.Single(remote.Requests);
+        }
+    }
+
+    [Fact]
+    public async Task Local_mode_answers_on_ipv4_and_ipv6_loopback()
+    {
+        // "localhost" is tried as ::1 first; without an IPv6 listener Windows needs ~2 s to fall back to IPv4.
+        var probe = new TcpListener(IPAddress.Loopback, 0);
+        probe.Start();
+        var port = ((IPEndPoint)probe.LocalEndpoint).Port;
+        probe.Stop();
+
+        await using var server = new WebServer(new FakeRemote());
+        await server.StartAsync(new WebServerOptions { Port = port });
+        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"http://127.0.0.1:{port}/api/status")).StatusCode);
+        if (Socket.OSSupportsIPv6)
+        {
+            Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"http://[::1]:{port}/api/status")).StatusCode);
         }
     }
 

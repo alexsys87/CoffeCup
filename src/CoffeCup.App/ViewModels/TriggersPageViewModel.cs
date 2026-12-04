@@ -8,6 +8,7 @@ namespace CoffeCup.App.ViewModels;
 /// <summary>Automatic triggers: CPU, GPU, network traffic and running programs.</summary>
 public sealed class TriggersPageViewModel : LocalizedViewModel
 {
+    private static readonly char[] Separators = ['\r', '\n', ',', ';'];
     private string _processesText;
 
     public TriggersPageViewModel(AwakeService awake)
@@ -40,7 +41,7 @@ public sealed class TriggersPageViewModel : LocalizedViewModel
         {
             _processesText = value;
             Set(() => T.Processes = value
-                .Split(new[] { '\r', '\n', ',', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Split(Separators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Select(AwakeEngine.NormalizeProcessName)
                 .Where(n => n.Length > 0)
                 .Distinct(StringComparer.OrdinalIgnoreCase)

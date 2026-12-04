@@ -99,9 +99,16 @@ public sealed class WebServer : IAsyncDisposable
             {
                 k.ListenAnyIP(options.Port);
             }
+            else if (options.Port == 0)
+            {
+                // Dynamic ports (tests) cannot be used with ListenLocalhost.
+                k.Listen(IPAddress.Loopback, 0);
+            }
             else
             {
-                k.Listen(IPAddress.Loopback, options.Port);
+                // Both 127.0.0.1 and ::1: "localhost" resolves to ::1 first, and on Windows a refused
+                // connection to ::1 takes about two seconds before the client falls back to IPv4.
+                k.ListenLocalhost(options.Port);
             }
         });
 
