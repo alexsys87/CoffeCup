@@ -31,6 +31,79 @@
                 <ComboBox MinWidth="180" DisplayMemberPath="Text" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" />
             </ui:CardControl>
 
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings_Startup}" />
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon Power24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_Autostart}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_AutostartHint}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding Autostart}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon Window24}">
+                <ui:CardControl.Header>
+                    <TextBlock Text="{loc:Tr Settings_StartMinimized}" />
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding StartMinimized}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon Dismiss24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_CloseToTray}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_CloseToTrayHint}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding CloseToTray}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon History24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_RememberState}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_RememberStateHint}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding RememberManualState}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,20" Icon="{ui:SymbolIcon Alert24}">
+                <ui:CardControl.Header>
+                    <TextBlock Text="{loc:Tr Settings_Notifications}" />
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding ShowNotifications}" />
+            </ui:CardControl>
+
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings_Power}" />
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon TimerOff24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_TimerEnd}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_TimerEndHint}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ComboBox MinWidth="220" DisplayMemberPath="Text" ItemsSource="{Binding TimerEndActions}" SelectedItem="{Binding SelectedTimerEndAction}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon PlugConnected24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_OnlyAc}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_OnlyAcHint}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding OnlyOnAcPower}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,20" Icon="{ui:SymbolIcon Battery324}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_MinBattery}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_MinBatteryHint}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <StackPanel Orientation="Horizontal">
+                    <ui:TextBox Width="70" Text="{Binding MinBatteryPercent, UpdateSourceTrigger=LostFocus}" />
+                    <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" Text="%" />
+                </StackPanel>
+            </ui:CardControl>
+
             <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Update_Section}" />
             <ui:Card Margin="0,0,0,4">
                 <Grid>

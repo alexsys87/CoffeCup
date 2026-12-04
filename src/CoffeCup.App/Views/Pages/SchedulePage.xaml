@@ -1,0 +1,62 @@
+<Page
+    x:Class="CoffeCup.App.Views.Pages.SchedulePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="clr-namespace:CoffeCup.App.Localization"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+    ScrollViewer.CanContentScroll="False">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,16,32,32" MaxWidth="900">
+            <TextBlock Margin="0,0,0,20" FontSize="26" FontWeight="SemiBold" Text="{loc:Tr Schedule_Header}" />
+
+            <ui:CardControl Margin="0,0,0,12" Icon="{ui:SymbolIcon CalendarClock24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Schedule_Enable}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{Binding StateText}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding Enabled}" />
+            </ui:CardControl>
+
+            <TextBlock Margin="0,0,0,12" Style="{StaticResource SecondaryText}" FontSize="13" Text="{loc:Tr Schedule_Help}" />
+
+            <ui:Card Margin="0,0,0,12" IsEnabled="{Binding Enabled}">
+                <ItemsControl ItemsSource="{Binding Days}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="70" />
+                                    <ColumnDefinition Width="140" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="90" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="90" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <ui:ToggleSwitch Grid.Column="0" VerticalAlignment="Center" IsChecked="{Binding Enabled}" />
+                                <TextBlock Grid.Column="1" VerticalAlignment="Center" FontWeight="SemiBold" Text="{Binding DayName}" />
+                                <TextBlock Grid.Column="2" Margin="0,0,8,0" VerticalAlignment="Center" Text="{loc:Tr Schedule_From}" />
+                                <ui:TextBox Grid.Column="3" IsEnabled="{Binding Enabled}" Text="{Binding StartText, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Grid.Column="4" Margin="12,0,8,0" VerticalAlignment="Center" Text="{loc:Tr Schedule_To}" />
+                                <ui:TextBox Grid.Column="5" IsEnabled="{Binding Enabled}" Text="{Binding EndText, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Grid.Column="6" Margin="12,0,0,0" VerticalAlignment="Center" Style="{StaticResource SecondaryText}" Text="{Binding Summary}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ui:Card>
+
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Schedule_Presets}" />
+            <WrapPanel>
+                <ui:Button Margin="0,0,8,8" Command="{Binding WorkdaysCommand}" Content="{loc:Tr Schedule_PresetWorkdays}" />
+                <ui:Button Margin="0,0,8,8" Command="{Binding NightsCommand}" Content="{loc:Tr Schedule_PresetNights}" />
+                <ui:Button Margin="0,0,8,8" Command="{Binding AlwaysCommand}" Content="{loc:Tr Schedule_PresetAlways}" />
+                <ui:Button Margin="0,0,8,8" Command="{Binding CopyMondayCommand}" Content="{loc:Tr Schedule_CopyMonday}" />
+            </WrapPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

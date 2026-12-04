@@ -1,0 +1,336 @@
+using System.Diagnostics;
+using System.Reflection;
+using System.Windows;
+using System.Windows.Threading;
+using CoffeCup.App.Localization;
+using CoffeCup.App.Native;
+using CoffeCup.App.ViewModels;
+using CoffeCup.Core.Awake;
+using CoffeCup.Core.Web;
+
+namespace CoffeCup.App.Services;
+
+/// <summary>
+/// Heart of the app: samples the computer every two seconds, asks <see cref="AwakeEngine"/> what to do,
+/// applies the power request, runs the OLED idle action and the timer-end action, and publishes the state
+/// for the pages, the tray and the web interface.
+/// </summary>
+public sealed class AwakeService : LocalizedViewModel, IAwakeRemote, IDisposable
+{
+    private static readonly TimeSpan Interval = TimeSpan.FromSeconds(2);
+
+    private readonly SettingsService _settings;
+    private readonly PowerRequest _power;
+    private readonly ScreenService _screen;
+    private readonly MetricsSampler _sampler;
+    private readonly Dispatcher _dispatcher;
+    private readonly CancellationTokenSource _stop = new();
+    private volatile RemoteStatus _remoteStatus;
+    private bool _started;
+
+    public AwakeService(SettingsService settings, PowerRequest power, ScreenService screen, MetricsSampler sampler)
+    {
+        _settings = settings;
+        _power = power;
+        _screen = screen;
+        _sampler = sampler;
+        _dispatcher = Application.Current?.Dispatcher ?? Dispatcher.CurrentDispatcher;
+        Engine = new AwakeEngine(settings.Settings.Awake);
+        _remoteStatus = BuildRemoteStatus();
+    }
+
+    /// <summary>Raised on the UI thread after every evaluation.</summary>
+    public event EventHandler? StateChanged;
+
+    /// <summary>Raised for notifications worth a tray balloon (title, text).</summary>
+    public event EventHandler<(string Title, string Text)>? Notification;
+
+    public AwakeEngine Engine { get; }
+
+    public AwakeConfig Config => _settings.Settings.Awake;
+
+    public AwakeDecision Decision { get; private set; } = AwakeDecision.None;
+
+    public MetricsSample LastSample { get; private set; } = MetricsSample.Empty;
+
+    public bool IsAwake => Decision.KeepSystem;
+
+    public bool IsManualOn => Engine.Mode != ManualMode.Off;
+
+    public bool IsTimerRunning => Engine.Mode == ManualMode.Timer;
+
+    public bool ShutdownPending { get; private set; }
+
+    public bool GpuAvailable => _sampler.GpuAvailable;
+
+    public string StatusTitle => Loc.Get(IsAwake ? "Status_Awake" : Decision.PowerBlock != PowerBlock.None ? "Status_Paused" : "Status_Sleepy");
+
+    public string ReasonsText
+    {
+        get
+        {
+            var reasons = string.Join(", ", Decision.Reasons.Select(ReasonText));
+            var text = reasons.Length > 0 ? Loc.Format("Status_Because", reasons) : Loc.Get("Status_NoReasons");
+            return Decision.PowerBlock == PowerBlock.None ? text : Loc.Get($"PowerBlock_{Decision.PowerBlock}") + " · " + text;
+        }
+    }
+
+    public string TimerText => Engine.Mode == ManualMode.Timer && Engine.TimerUntil is { } until
+        ? Loc.Format("Status_TimerLeft", TimeText.FormatDuration(until - DateTimeOffset.Now), until.ToLocalTime().ToString("t", Loc.Instance.Culture))
+        : string.Empty;
+
+    public string ScheduleText => Decision.ScheduleNextChange is { } next
+        ? Loc.Format(ScheduleEvaluator.IsActive(Config.Schedule, DateTime.Now) ? "Status_ScheduleUntil" : "Status_ScheduleFrom", next.ToString("ddd HH:mm", Loc.Instance.Culture))
+        : string.Empty;
+
+    public string CpuText => Percent(LastSample.CpuPercent);
+
+    public string GpuText => Percent(LastSample.GpuPercent);
+
+    public string NetworkText => LastSample.NetworkBytesPerSecond is { } bps ? Formatting.Size((long)bps) + Loc.Get("Unit_PerSecond") : "—";
+
+    public string IdleText => TimeText.FormatDuration(LastSample.IdleTime);
+
+    public string BatteryText => LastSample.BatteryPercent is { } p
+        ? $"{p}% · " + Loc.Get(LastSample.OnBattery ? "Battery_OnBattery" : "Battery_OnAc")
+        : Loc.Get("Battery_None");
+
+    /// <summary>Short text for the tray tooltip.</summary>
+    public string TooltipText
+    {
+        get
+        {
+            var text = "CoffeCup — " + StatusTitle;
+            if (TimerText.Length > 0)
+            {
+                text += "\n" + TimerText;
+            }
+            else if (IsAwake)
+            {
+                text += "\n" + string.Join(", ", Decision.Reasons.Select(ReasonText));
+            }
+
+            return text;
+        }
+    }
+
+    public void Start()
+    {
+        if (_started)
+        {
+            return;
+        }
+
+        _started = true;
+        var s = _settings.Settings;
+        if (s.RememberManualState)
+        {
+            Engine.Restore(s.ManualMode, s.TimerUntil, DateTimeOffset.Now);
+        }
+
+        Tick(LastSample);
+        _ = Task.Run(SampleLoopAsync);
+    }
+
+    public void TurnOn() => Change(Engine.TurnOn);
+
+    public void TurnOff() => Change(Engine.TurnOff);
+
+    public void Toggle() => Change(() =>
+    {
+        if (Engine.Mode == ManualMode.Off)
+        {
+            Engine.TurnOn();
+        }
+        else
+        {
+            Engine.TurnOff();
+        }
+    });
+
+    public void StartTimer(TimeSpan duration) => Change(() => Engine.StartTimer(DateTimeOffset.Now, duration));
+
+    public void ExtendTimer(TimeSpan duration) => Change(() => Engine.ExtendTimer(DateTimeOffset.Now, duration));
+
+    public void StartTimerUntil(TimeSpan timeOfDay) => Change(() => Engine.StartTimerUntil(TimeText.NextOccurrence(DateTimeOffset.Now, timeOfDay)));
+
+    /// <summary>Saves the settings after a page changed <see cref="Config"/> and re-evaluates at once.</summary>
+    public void ConfigChanged()
+    {
+        _settings.Save();
+        Tick(LastSample);
+    }
+
+    public void TurnOffMonitor() => _screen.TurnOffMonitor();
+
+    public void ShowBlackScreen() => _screen.ShowBlackScreen();
+
+    public void CancelShutdown()
+    {
+        RunHidden("shutdown.exe", "/a");
+        ShutdownPending = false;
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Releases the power request (at exit).</summary>
+    public void Dispose()
+    {
+        _stop.Cancel();
+        _power.Release();
+        _sampler.Dispose();
+    }
+
+    // ----- IAwakeRemote (called on Kestrel threads) -----
+
+    public RemoteStatus GetStatus() => _remoteStatus;
+
+    public Task ExecuteAsync(RemoteRequest request) => _dispatcher.InvokeAsync(() =>
+    {
+        switch (request.Action)
+        {
+            case "on":
+                TurnOn();
+                break;
+            case "off":
+                TurnOff();
+                break;
+            case "timer" when request.Minutes is { } m:
+                StartTimer(TimeSpan.FromMinutes(m));
+                break;
+            case "extend" when request.Minutes is { } m:
+                ExtendTimer(TimeSpan.FromMinutes(m));
+                break;
+            case "until" when request.Until is { } t:
+                StartTimerUntil(t);
+                break;
+            case "monitor-off":
+                TurnOffMonitor();
+                break;
+        }
+    }).Task;
+
+    protected override void OnCultureChanged()
+    {
+        base.OnCultureChanged();
+        _remoteStatus = BuildRemoteStatus();
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private static string Percent(double? value) => value is { } v ? $"{v:0}%" : "—";
+
+    private string ReasonText(AwakeReason reason) => reason == AwakeReason.Process
+        ? Loc.Format("Reason_Process", Decision.Process ?? "?")
+        : Loc.Get($"Reason_{reason}");
+
+    private void Change(Action action)
+    {
+        action();
+        var s = _settings.Settings;
+        s.ManualMode = Engine.Mode;
+        s.TimerUntil = Engine.TimerUntil;
+        _settings.Save();
+        Tick(LastSample);
+    }
+
+    private async Task SampleLoopAsync()
+    {
+        using var timer = new PeriodicTimer(Interval);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(_stop.Token).ConfigureAwait(false))
+            {
+                MetricsSample sample;
+                try
+                {
+                    sample = _sampler.Sample(Config.Triggers.ProcessesEnabled);
+                }
+                catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or UnauthorizedAccessException)
+                {
+                    continue;
+                }
+
+                await _dispatcher.InvokeAsync(() => Tick(sample), DispatcherPriority.Background, _stop.Token);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    private void Tick(MetricsSample sample)
+    {
+        LastSample = sample;
+        var previousMode = Engine.Mode;
+        Decision = Engine.Evaluate(DateTimeOffset.Now, sample);
+        _power.Apply(Decision.KeepSystem, Decision.KeepDisplay);
+
+        if (Decision.IdleActionDue)
+        {
+            _screen.Perform(Config.Display.IdleAction);
+        }
+
+        if (Decision.TimerExpired)
+        {
+            OnTimerExpired();
+        }
+
+        if (previousMode != Engine.Mode)
+        {
+            _settings.Settings.ManualMode = Engine.Mode;
+            _settings.Settings.TimerUntil = Engine.TimerUntil;
+            _settings.Save();
+        }
+
+        _remoteStatus = BuildRemoteStatus();
+        OnPropertyChanged(string.Empty);
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void OnTimerExpired()
+    {
+        var action = Config.Power.TimerEndAction;
+        Notification?.Invoke(this, ("CoffeCup", Loc.Get($"TimerEnd_{action}_Notice")));
+        if (Decision.KeepSystem)
+        {
+            // Another rule (schedule, a trigger) still keeps the computer awake: do not force sleep or shutdown.
+            return;
+        }
+
+        switch (action)
+        {
+            case TimerEndAction.Sleep:
+            case TimerEndAction.Hibernate:
+                _power.Release();
+                // Give the notification a moment before the screen goes dark.
+                _dispatcher.InvokeAsync(async () =>
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(5));
+                    NativeMethods.SetSuspendState(action == TimerEndAction.Hibernate, false, false);
+                });
+                break;
+            case TimerEndAction.Shutdown:
+                RunHidden("shutdown.exe", $"/s /t 60 /c \"{Loc.Get("TimerEnd_ShutdownComment")}\"");
+                ShutdownPending = true;
+                break;
+        }
+    }
+
+    private RemoteStatus BuildRemoteStatus() => RemoteStatusFactory.Create(
+        Engine,
+        Decision,
+        LastSample,
+        DateTimeOffset.Now,
+        Loc.Instance.Culture.TwoLetterISOLanguageName == "ru" ? "ru" : "en",
+        Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "?");
+
+    private static void RunHidden(string file, string arguments)
+    {
+        try
+        {
+            using var p = Process.Start(new ProcessStartInfo(file, arguments) { CreateNoWindow = true, UseShellExecute = false });
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+        }
+    }
+}

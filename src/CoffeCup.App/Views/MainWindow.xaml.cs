@@ -36,6 +36,22 @@ public partial class MainWindow : FluentWindow
     {
         base.OnClosing(e);
         SavePlacement();
+        if (CoffeCup.App.App.IsExiting)
+        {
+            return;
+        }
+
+        // The close button hides to the notification area; "Exit" in the tray menu really quits.
+        e.Cancel = true;
+        if (_settings.Settings.CloseToTray)
+        {
+            Hide();
+            CoffeCup.App.App.Current.OnHiddenToTray();
+        }
+        else
+        {
+            _ = CoffeCup.App.App.Current.ExitAsync();
+        }
     }
 
     /// <summary>Applies the saved size/position if it is still (mostly) on a connected screen.</summary>

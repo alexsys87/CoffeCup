@@ -4,6 +4,10 @@
     <OutputType>WinExe</OutputType>
     <TargetFrameworks>net8.0-windows;net10.0-windows</TargetFrameworks>
     <UseWPF>true</UseWPF>
+    <!-- Only for the tray icon (System.Windows.Forms.NotifyIcon); the tray menu itself is WPF / WPF-UI. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- LibraryImport (source-generated P/Invoke) needs it. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>CoffeCup</AssemblyName>
     <RootNamespace>CoffeCup.App</RootNamespace>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
@@ -21,12 +25,23 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Avoid ambiguities between WPF and WinForms types (Application, MessageBox, ...). -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="..\CoffeCup.Core\CoffeCup.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <Resource Include="Assets\app.ico" />
     <Resource Include="Assets\app.png" />
+    <Resource Include="Assets\tray-on.ico" />
+    <Resource Include="Assets\tray-off.ico" />
+    <Resource Include="Assets\cup-on.png" />
+    <Resource Include="Assets\cup-off.png" />
   </ItemGroup>
 
 </Project>

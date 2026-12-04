@@ -9,14 +9,161 @@
   <data name="Error_Title" xml:space="preserve"><value>Ошибка</value></data>
   <data name="Nav_Home" xml:space="preserve"><value>Главная</value></data>
   <data name="Nav_Settings" xml:space="preserve"><value>Настройки</value></data>
-  <data name="Home_Header" xml:space="preserve"><value>Главная</value></data>
-  <data name="Home_CardTitle" xml:space="preserve"><value>Пример страницы</value></data>
-  <data name="Home_CardText" xml:space="preserve"><value>Замените эту страницу настоящим содержимым CoffeCup.</value></data>
-  <data name="Home_Clicks" xml:space="preserve"><value>Кнопка нажата {0} раз</value></data>
-  <data name="Home_Click" xml:space="preserve"><value>Нажать</value></data>
-  <data name="Home_Reset" xml:space="preserve"><value>Сбросить</value></data>
-  <data name="Home_ResetTitle" xml:space="preserve"><value>Сбросить счётчик?</value></data>
-  <data name="Home_ResetMessage" xml:space="preserve"><value>Счётчик снова начнётся с нуля.</value></data>
+  <data name="Nav_Schedule" xml:space="preserve"><value>Расписание</value></data>
+  <data name="Nav_Triggers" xml:space="preserve"><value>Автоматически</value></data>
+  <data name="Nav_Display" xml:space="preserve"><value>Экран</value></data>
+  <data name="Nav_Web" xml:space="preserve"><value>Веб-интерфейс</value></data>
+  <data name="Home_Header" xml:space="preserve"><value>Кофе-брейк отменяется</value></data>
+  <data name="Home_TurnOn" xml:space="preserve"><value>Не давать спать</value></data>
+  <data name="Home_TurnOff" xml:space="preserve"><value>Выключить</value></data>
+  <data name="Home_TimerTitle" xml:space="preserve"><value>Таймер</value></data>
+  <data name="Home_TimerText" xml:space="preserve"><value>Не давать компьютеру уснуть какое-то время; потом он уснёт по настройкам Windows (или сделает то, что выбрано в «Настройки → Питание»).</value></data>
+  <data name="Timer_Hours1" xml:space="preserve"><value>1 час</value></data>
+  <data name="Timer_Hours2" xml:space="preserve"><value>2 часа</value></data>
+  <data name="Timer_Hours3" xml:space="preserve"><value>3 часа</value></data>
+  <data name="Timer_Hours4" xml:space="preserve"><value>4 часа</value></data>
+  <data name="Home_Extend" xml:space="preserve"><value>+30 мин</value></data>
+  <data name="Home_CustomMinutes" xml:space="preserve"><value>Минут:</value></data>
+  <data name="Home_UntilTime" xml:space="preserve"><value>До:</value></data>
+  <data name="Home_Start" xml:space="preserve"><value>Запустить</value></data>
+  <data name="Home_BadMinutes" xml:space="preserve"><value>Введите число минут от 1 до 10080.</value></data>
+  <data name="Home_BadTime" xml:space="preserve"><value>Введите время в виде ЧЧ:ММ, например 07:30.</value></data>
+  <data name="Home_ScreenTitle" xml:space="preserve"><value>Экран</value></data>
+  <data name="Home_MonitorOff" xml:space="preserve"><value>Выключить монитор</value></data>
+  <data name="Home_BlackScreen" xml:space="preserve"><value>Чёрный экран</value></data>
+  <data name="Home_NowTitle" xml:space="preserve"><value>Сейчас</value></data>
+  <data name="Metric_Cpu" xml:space="preserve"><value>Процессор</value></data>
+  <data name="Metric_Gpu" xml:space="preserve"><value>Видеокарта</value></data>
+  <data name="Metric_Network" xml:space="preserve"><value>Сеть</value></data>
+  <data name="Metric_Idle" xml:space="preserve"><value>Без действий</value></data>
+  <data name="Metric_Power" xml:space="preserve"><value>Питание</value></data>
+  <data name="Battery_OnBattery" xml:space="preserve"><value>батарея</value></data>
+  <data name="Battery_OnAc" xml:space="preserve"><value>от сети</value></data>
+  <data name="Battery_None" xml:space="preserve"><value>от сети</value></data>
+  <data name="Status_Awake" xml:space="preserve"><value>Компьютер не уснёт</value></data>
+  <data name="Status_Sleepy" xml:space="preserve"><value>Компьютер может уснуть</value></data>
+  <data name="Status_Paused" xml:space="preserve"><value>Пауза: правила батареи</value></data>
+  <data name="Status_Because" xml:space="preserve"><value>Причина: {0}</value></data>
+  <data name="Status_NoReasons" xml:space="preserve"><value>Сейчас ничто не мешает сну</value></data>
+  <data name="Status_TimerLeft" xml:space="preserve"><value>Таймер: осталось {0} (до {1})</value></data>
+  <data name="Status_ScheduleUntil" xml:space="preserve"><value>Расписание: не спит до {0}</value></data>
+  <data name="Status_ScheduleFrom" xml:space="preserve"><value>Расписание: следующее включение {0}</value></data>
+  <data name="Reason_Manual" xml:space="preserve"><value>включено вручную</value></data>
+  <data name="Reason_Timer" xml:space="preserve"><value>таймер</value></data>
+  <data name="Reason_Schedule" xml:space="preserve"><value>расписание</value></data>
+  <data name="Reason_Cpu" xml:space="preserve"><value>загрузка процессора</value></data>
+  <data name="Reason_Gpu" xml:space="preserve"><value>загрузка видеокарты</value></data>
+  <data name="Reason_Network" xml:space="preserve"><value>сетевой трафик</value></data>
+  <data name="Reason_Process" xml:space="preserve"><value>процесс {0}</value></data>
+  <data name="PowerBlock_OnBattery" xml:space="preserve"><value>Работа от батареи</value></data>
+  <data name="PowerBlock_LowBattery" xml:space="preserve"><value>Низкий заряд батареи</value></data>
+  <data name="Schedule_Header" xml:space="preserve"><value>Расписание</value></data>
+  <data name="Schedule_Enable" xml:space="preserve"><value>Не давать спать по расписанию</value></data>
+  <data name="Schedule_StateOff" xml:space="preserve"><value>Выключено</value></data>
+  <data name="Schedule_StateActive" xml:space="preserve"><value>Сейчас действует</value></data>
+  <data name="Schedule_StateInactive" xml:space="preserve"><value>Сейчас не действует</value></data>
+  <data name="Schedule_Help" xml:space="preserve"><value>Для каждого дня недели: с какого и до какого времени компьютер не должен засыпать. Вне этих часов он уснёт по настройкам Windows. Конец раньше начала продолжается на следующий день (12:00 – 07:00 — с полудня до 7 утра); одинаковое время — весь день.</value></data>
+  <data name="Schedule_From" xml:space="preserve"><value>с</value></data>
+  <data name="Schedule_To" xml:space="preserve"><value>до</value></data>
+  <data name="Schedule_BadTime" xml:space="preserve"><value>Время в виде ЧЧ:ММ</value></data>
+  <data name="Schedule_DayOff" xml:space="preserve"><value>спит как обычно</value></data>
+  <data name="Schedule_AllDay" xml:space="preserve"><value>весь день</value></data>
+  <data name="Schedule_Overnight" xml:space="preserve"><value>до следующего дня</value></data>
+  <data name="Schedule_Presets" xml:space="preserve"><value>Быстрая настройка</value></data>
+  <data name="Schedule_PresetWorkdays" xml:space="preserve"><value>Будни 9:00–18:00</value></data>
+  <data name="Schedule_PresetNights" xml:space="preserve"><value>Каждую ночь 22:00–7:00</value></data>
+  <data name="Schedule_PresetAlways" xml:space="preserve"><value>Всегда</value></data>
+  <data name="Schedule_CopyMonday" xml:space="preserve"><value>Скопировать понедельник на все дни</value></data>
+  <data name="Triggers_Header" xml:space="preserve"><value>Автоматически</value></data>
+  <data name="Triggers_Help" xml:space="preserve"><value>Компьютер не уснёт, пока занят делом: высокая нагрузка, идёт загрузка, работает программа. Короткие всплески не считаются, а после окончания работы он немного подождёт, прежде чем разрешить сон.</value></data>
+  <data name="Triggers_Cpu" xml:space="preserve"><value>Загрузка процессора</value></data>
+  <data name="Triggers_CpuHint" xml:space="preserve"><value>Не давать спать, пока загрузка процессора не ниже {0}%</value></data>
+  <data name="Triggers_Gpu" xml:space="preserve"><value>Загрузка видеокарты</value></data>
+  <data name="Triggers_GpuHint" xml:space="preserve"><value>Не давать спать, пока самый загруженный блок видеокарты не ниже {0}% (рендер, кодирование видео, нейросети)</value></data>
+  <data name="Triggers_Network" xml:space="preserve"><value>Сетевой трафик</value></data>
+  <data name="Triggers_NetworkHint" xml:space="preserve"><value>Не давать спать, пока принимается или передаётся не меньше {0} КБ/с (загрузки, торренты, резервные копии)</value></data>
+  <data name="Triggers_Processes" xml:space="preserve"><value>Запущенные программы</value></data>
+  <data name="Triggers_ProcessesHint" xml:space="preserve"><value>Не давать спать, пока работает любой из этих процессов: по одному имени в строке, например python или ffmpeg</value></data>
+  <data name="Triggers_Timing" xml:space="preserve"><value>Задержки</value></data>
+  <data name="Triggers_Sustain" xml:space="preserve"><value>Учитывать нагрузку через</value></data>
+  <data name="Triggers_SustainHint" xml:space="preserve"><value>Столько нагрузка должна продержаться, чтобы считаться (программы учитываются сразу)</value></data>
+  <data name="Triggers_Linger" xml:space="preserve"><value>Не спать после окончания</value></data>
+  <data name="Triggers_LingerHint" xml:space="preserve"><value>Паузы загрузки или между шагами скрипта не дадут компьютеру уснуть</value></data>
+  <data name="Display_Header" xml:space="preserve"><value>Экран</value></data>
+  <data name="Display_KeepOn" xml:space="preserve"><value>Не выключать и экран</value></data>
+  <data name="Display_KeepOnHint" xml:space="preserve"><value>Выключено: не спит только компьютер, экран Windows гасит по своему таймауту</value></data>
+  <data name="Display_OledTitle" xml:space="preserve"><value>Защита OLED</value></data>
+  <data name="Display_OledHelp" xml:space="preserve"><value>Статичная картинка часами изнашивает OLED-экраны. Когда компьютером никто не пользуется, CoffeCup может выключить монитор или закрыть его чёрным, а компьютер продолжит работать.</value></data>
+  <data name="Display_IdleAction" xml:space="preserve"><value>При бездействии</value></data>
+  <data name="Display_IdleActionHint" xml:space="preserve"><value>Если монитор не выключается, выберите чёрный экран</value></data>
+  <data name="Display_IdleMinutes" xml:space="preserve"><value>Время бездействия</value></data>
+  <data name="Display_NoScreensaver" xml:space="preserve"><value>В Windows не выбрана заставка; вместо неё будет показан чёрный экран.</value></data>
+  <data name="Display_SummaryWindows" xml:space="preserve"><value>Экран выключается Windows по её настройкам.</value></data>
+  <data name="Display_SummaryNever" xml:space="preserve"><value>Пока компьютер не спит, экран горит всё время.</value></data>
+  <data name="Display_SummaryIdle" xml:space="preserve"><value>Через {0} мин без действий: {1}.</value></data>
+  <data name="Display_Test" xml:space="preserve"><value>Проверить</value></data>
+  <data name="IdleAction_None" xml:space="preserve"><value>Ничего не делать</value></data>
+  <data name="IdleAction_TurnOffMonitor" xml:space="preserve"><value>Выключить монитор</value></data>
+  <data name="IdleAction_Screensaver" xml:space="preserve"><value>Запустить заставку</value></data>
+  <data name="IdleAction_BlackScreen" xml:space="preserve"><value>Показать чёрный экран</value></data>
+  <data name="Web_Header" xml:space="preserve"><value>Веб-интерфейс</value></data>
+  <data name="Web_Help" xml:space="preserve"><value>Управление CoffeCup с телефона или другого компьютера, а также из скриптов через простой HTTP API.</value></data>
+  <data name="Web_Enable" xml:space="preserve"><value>Веб-интерфейс и API</value></data>
+  <data name="Web_StatusOff" xml:space="preserve"><value>Выключен</value></data>
+  <data name="Web_StatusLocal" xml:space="preserve"><value>Работает, только на этом компьютере</value></data>
+  <data name="Web_StatusLan" xml:space="preserve"><value>Работает, доступен в локальной сети</value></data>
+  <data name="Web_StatusError" xml:space="preserve"><value>Не запущен: {0}</value></data>
+  <data name="Web_PortInUse" xml:space="preserve"><value>порт {0} занят другой программой</value></data>
+  <data name="Web_AllowLan" xml:space="preserve"><value>Доступ с других устройств</value></data>
+  <data name="Web_AllowLanHint" xml:space="preserve"><value>Телефоны и компьютеры в локальной сети; Windows может спросить разрешение в брандмауэре</value></data>
+  <data name="Web_Port" xml:space="preserve"><value>Порт</value></data>
+  <data name="Web_BadPort" xml:space="preserve"><value>Порт от 1024 до 65535</value></data>
+  <data name="Web_Pin" xml:space="preserve"><value>PIN-код</value></data>
+  <data name="Web_PinHint" xml:space="preserve"><value>Необязательно; странице и скриптам нужно будет его указать (заголовок X-Pin)</value></data>
+  <data name="Web_Addresses" xml:space="preserve"><value>Адреса</value></data>
+  <data name="Web_NotRunning" xml:space="preserve"><value>Веб-интерфейс не запущен.</value></data>
+  <data name="Web_Open" xml:space="preserve"><value>Открыть</value></data>
+  <data name="Web_Copy" xml:space="preserve"><value>Копировать</value></data>
+  <data name="Web_Api" xml:space="preserve"><value>API для скриптов</value></data>
+  <data name="Web_ApiHelp" xml:space="preserve"><value>GET /api/status; POST /api/on, /api/off, /api/timer?minutes=N, /api/extend?minutes=N, /api/until?time=ЧЧ:ММ, /api/monitor-off</value></data>
+  <data name="Tray_Open" xml:space="preserve"><value>Открыть CoffeCup</value></data>
+  <data name="Tray_TurnOn" xml:space="preserve"><value>Не давать спать</value></data>
+  <data name="Tray_TurnOff" xml:space="preserve"><value>Выключить</value></data>
+  <data name="Tray_Timer" xml:space="preserve"><value>Таймер</value></data>
+  <data name="Tray_MonitorOff" xml:space="preserve"><value>Выключить монитор</value></data>
+  <data name="Tray_BlackScreen" xml:space="preserve"><value>Чёрный экран</value></data>
+  <data name="Tray_CancelShutdown" xml:space="preserve"><value>Отменить выключение</value></data>
+  <data name="Tray_Exit" xml:space="preserve"><value>Выход</value></data>
+  <data name="Tray_RunningHint" xml:space="preserve"><value>CoffeCup продолжает работать в области уведомлений. Выход — в меню значка.</value></data>
+  <data name="Settings_Startup" xml:space="preserve"><value>Запуск и трей</value></data>
+  <data name="Settings_Autostart" xml:space="preserve"><value>Запускать вместе с Windows</value></data>
+  <data name="Settings_AutostartHint" xml:space="preserve"><value>Запускается свёрнутым в область уведомлений</value></data>
+  <data name="Settings_StartMinimized" xml:space="preserve"><value>Всегда запускать свёрнутым в трей</value></data>
+  <data name="Settings_CloseToTray" xml:space="preserve"><value>Кнопка «Закрыть» сворачивает в трей</value></data>
+  <data name="Settings_CloseToTrayHint" xml:space="preserve"><value>Выключено: закрытие окна завершает CoffeCup и разрешает сон</value></data>
+  <data name="Settings_RememberState" xml:space="preserve"><value>Запоминать состояние</value></data>
+  <data name="Settings_RememberStateHint" xml:space="preserve"><value>После перезапуска «не давать спать» и запущенный таймер продолжат работу</value></data>
+  <data name="Settings_Notifications" xml:space="preserve"><value>Уведомления</value></data>
+  <data name="Settings_Power" xml:space="preserve"><value>Питание</value></data>
+  <data name="Settings_TimerEnd" xml:space="preserve"><value>Когда таймер закончится</value></data>
+  <data name="Settings_TimerEndHint" xml:space="preserve"><value>Не выполняется, если компьютер ещё держит расписание или автоматика</value></data>
+  <data name="TimerEnd_AllowSleep" xml:space="preserve"><value>Разрешить сон</value></data>
+  <data name="TimerEnd_Sleep" xml:space="preserve"><value>Спящий режим</value></data>
+  <data name="TimerEnd_Hibernate" xml:space="preserve"><value>Гибернация</value></data>
+  <data name="TimerEnd_Shutdown" xml:space="preserve"><value>Выключить компьютер</value></data>
+  <data name="TimerEnd_AllowSleep_Notice" xml:space="preserve"><value>Таймер закончился: теперь компьютер может уснуть.</value></data>
+  <data name="TimerEnd_Sleep_Notice" xml:space="preserve"><value>Таймер закончился: компьютер переходит в спящий режим.</value></data>
+  <data name="TimerEnd_Hibernate_Notice" xml:space="preserve"><value>Таймер закончился: компьютер переходит в гибернацию.</value></data>
+  <data name="TimerEnd_Shutdown_Notice" xml:space="preserve"><value>Таймер закончился: компьютер выключится через 60 секунд. Отменить можно в меню значка.</value></data>
+  <data name="TimerEnd_ShutdownComment" xml:space="preserve"><value>CoffeCup: таймер закончился</value></data>
+  <data name="Settings_OnlyAc" xml:space="preserve"><value>Только от сети</value></data>
+  <data name="Settings_OnlyAcHint" xml:space="preserve"><value>От батареи компьютер спит как обычно</value></data>
+  <data name="Settings_MinBattery" xml:space="preserve"><value>Останавливаться при заряде ниже</value></data>
+  <data name="Settings_MinBatteryHint" xml:space="preserve"><value>0 — никогда</value></data>
+  <data name="Unit_PerSecond" xml:space="preserve"><value>/с</value></data>
+  <data name="Unit_KBps" xml:space="preserve"><value>КБ/с</value></data>
+  <data name="Unit_Seconds" xml:space="preserve"><value>с</value></data>
+  <data name="Unit_Minutes" xml:space="preserve"><value>мин</value></data>
   <data name="Unit_B" xml:space="preserve"><value>Б</value></data>
   <data name="Unit_KB" xml:space="preserve"><value>КБ</value></data>
   <data name="Unit_MB" xml:space="preserve"><value>МБ</value></data>
@@ -62,5 +209,5 @@
   <data name="Update_CheckAutomaticallyDescription" xml:space="preserve"><value>Не чаще раза в сутки CoffeCup спрашивает у GitHub, вышел ли новый релиз. Без вашего согласия ничего не скачивается.</value></data>
   <data name="Update_IncludePrereleases" xml:space="preserve"><value>Предлагать предварительные версии</value></data>
   <data name="Update_IncludePrereleasesDescription" xml:space="preserve"><value>Предлагать и релизы, отмеченные на GitHub как предварительные. Они могут быть менее стабильны.</value></data>
-  <data name="Settings_AboutText" xml:space="preserve"><value>Настольное приложение для Windows.</value></data>
+  <data name="Settings_AboutText" xml:space="preserve"><value>Не даёт компьютеру уснуть: вручную, по таймеру, по расписанию или пока он занят делом. Бережёт OLED-экраны от статичной картинки.</value></data>
 </root>

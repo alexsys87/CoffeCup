@@ -1,0 +1,86 @@
+<Page
+    x:Class="CoffeCup.App.Views.Pages.WebAccessPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="clr-namespace:CoffeCup.App.Localization"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    x:Name="Root"
+    Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+    ScrollViewer.CanContentScroll="False">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,16,32,32" MaxWidth="900">
+            <TextBlock Margin="0,0,0,8" FontSize="26" FontWeight="SemiBold" Text="{loc:Tr Web_Header}" />
+            <TextBlock Margin="0,0,0,20" Style="{StaticResource SecondaryText}" FontSize="13" Text="{loc:Tr Web_Help}" />
+
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon Globe24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Web_Enable}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{Binding Web.StatusText}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding Enabled}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon Server24}" IsEnabled="{Binding Enabled}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Web_AllowLan}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Web_AllowLanHint}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding AllowLan}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon PlugConnected24}" IsEnabled="{Binding Enabled}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Web_Port}" />
+                        <TextBlock Foreground="{DynamicResource SystemFillColorCriticalBrush}" Text="{Binding PortError}" Visibility="{Binding PortError, Converter={StaticResource NullToVisibility}}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:TextBox Width="100" Text="{Binding PortText, UpdateSourceTrigger=LostFocus}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,20" Icon="{ui:SymbolIcon LockClosed24}" IsEnabled="{Binding Enabled}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Web_Pin}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Web_PinHint}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:TextBox Width="140" Text="{Binding Pin, UpdateSourceTrigger=LostFocus}" />
+            </ui:CardControl>
+
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Web_Addresses}" />
+            <ui:Card Margin="0,0,0,20">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Web_NotRunning}" Visibility="{Binding Web.IsRunning, Converter={StaticResource InverseBoolToVisibility}}" />
+                    <ItemsControl ItemsSource="{Binding Urls}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,2" Orientation="Horizontal">
+                                    <TextBlock MinWidth="260" VerticalAlignment="Center" FontFamily="Consolas" Text="{Binding}" />
+                                    <ui:Button Margin="8,0,0,0" Command="{Binding DataContext.OpenCommand, ElementName=Root}" CommandParameter="{Binding}" Content="{loc:Tr Web_Open}" Icon="{ui:SymbolIcon Open24}" />
+                                    <ui:Button Margin="8,0,0,0" Command="{Binding DataContext.CopyCommand, ElementName=Root}" CommandParameter="{Binding}" Content="{loc:Tr Web_Copy}" Icon="{ui:SymbolIcon Copy24}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ui:Card>
+
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Web_Api}" />
+            <ui:Card>
+                <StackPanel>
+                    <TextBlock Margin="0,0,0,8" Style="{StaticResource SecondaryText}" Text="{loc:Tr Web_ApiHelp}" />
+                    <TextBox
+                        FontFamily="Consolas"
+                        IsReadOnly="True"
+                        Text="{Binding Examples, Mode=OneWay}"
+                        TextWrapping="NoWrap"
+                        HorizontalScrollBarVisibility="Auto" />
+                    <ui:Button Margin="0,8,0,0" Command="{Binding CopyCommand}" CommandParameter="{Binding Examples}" Content="{loc:Tr Web_Copy}" Icon="{ui:SymbolIcon Copy24}" />
+                </StackPanel>
+            </ui:Card>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

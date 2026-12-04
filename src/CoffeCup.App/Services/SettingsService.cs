@@ -56,6 +56,14 @@ public sealed class SettingsService
     private static void Migrate(AppSettings settings)
     {
         // Example: if (settings.Version < 2) { settings.SomeNewOption = false; }
+        settings.Awake ??= new();
+        settings.Awake.Schedule ??= new();
+        settings.Awake.Schedule.Normalize();
+        settings.Awake.Triggers ??= new();
+        settings.Awake.Triggers.Processes ??= [];
+        settings.Awake.Display ??= new();
+        settings.Awake.Power ??= new();
+        settings.Web ??= new();
         settings.Version = AppSettings.CurrentVersion;
     }
 }

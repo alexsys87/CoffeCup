@@ -1,0 +1,109 @@
+<Page
+    x:Class="CoffeCup.App.Views.Pages.TriggersPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="clr-namespace:CoffeCup.App.Localization"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+    ScrollViewer.CanContentScroll="False">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,16,32,32" MaxWidth="900">
+            <TextBlock Margin="0,0,0,8" FontSize="26" FontWeight="SemiBold" Text="{loc:Tr Triggers_Header}" />
+            <TextBlock Margin="0,0,0,20" Style="{StaticResource SecondaryText}" FontSize="13" Text="{loc:Tr Triggers_Help}" />
+
+            <!-- CPU -->
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon DeveloperBoard24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Triggers_Cpu}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{Binding CpuHint}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Margin="0,0,12,0" VerticalAlignment="Center" Style="{StaticResource SecondaryText}" Text="{Binding Awake.CpuText}" />
+                    <Slider Width="180" VerticalAlignment="Center" IsSnapToTickEnabled="True" Maximum="100" Minimum="5" TickFrequency="5" Value="{Binding CpuPercent}" />
+                    <ui:ToggleSwitch Margin="12,0,0,0" IsChecked="{Binding CpuEnabled}" />
+                </StackPanel>
+            </ui:CardControl>
+
+            <!-- GPU -->
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon Video24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Triggers_Gpu}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{Binding GpuHint}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Margin="0,0,12,0" VerticalAlignment="Center" Style="{StaticResource SecondaryText}" Text="{Binding Awake.GpuText}" />
+                    <Slider Width="180" VerticalAlignment="Center" IsSnapToTickEnabled="True" Maximum="100" Minimum="5" TickFrequency="5" Value="{Binding GpuPercent}" />
+                    <ui:ToggleSwitch Margin="12,0,0,0" IsChecked="{Binding GpuEnabled}" />
+                </StackPanel>
+            </ui:CardControl>
+
+            <!-- Network -->
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon ArrowDownload24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Triggers_Network}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{Binding NetworkHint}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Margin="0,0,12,0" VerticalAlignment="Center" Style="{StaticResource SecondaryText}" Text="{Binding Awake.NetworkText}" />
+                    <ui:TextBox Width="100" VerticalAlignment="Center" Text="{Binding NetworkKBps, UpdateSourceTrigger=LostFocus}" />
+                    <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" Text="{loc:Tr Unit_KBps}" />
+                    <ui:ToggleSwitch Margin="12,0,0,0" IsChecked="{Binding NetworkEnabled}" />
+                </StackPanel>
+            </ui:CardControl>
+
+            <!-- Processes -->
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon AppGeneric24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Triggers_Processes}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Triggers_ProcessesHint}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding ProcessesEnabled}" />
+            </ui:CardControl>
+            <ui:Card Margin="0,0,0,20">
+                <ui:TextBox
+                    MinHeight="80"
+                    AcceptsReturn="True"
+                    IsEnabled="{Binding ProcessesEnabled}"
+                    PlaceholderText="python&#x0a;ffmpeg&#x0a;qbittorrent"
+                    Text="{Binding ProcessesText, UpdateSourceTrigger=LostFocus}"
+                    TextWrapping="Wrap"
+                    VerticalScrollBarVisibility="Auto" />
+            </ui:Card>
+
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Triggers_Timing}" />
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon HourglassHalf24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Triggers_Sustain}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Triggers_SustainHint}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <StackPanel Orientation="Horizontal">
+                    <ui:TextBox Width="80" Text="{Binding SustainSeconds, UpdateSourceTrigger=LostFocus}" />
+                    <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" Text="{loc:Tr Unit_Seconds}" />
+                </StackPanel>
+            </ui:CardControl>
+            <ui:CardControl Icon="{ui:SymbolIcon TimerOff24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Triggers_Linger}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Triggers_LingerHint}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <StackPanel Orientation="Horizontal">
+                    <ui:TextBox Width="80" Text="{Binding LingerMinutes, UpdateSourceTrigger=LostFocus}" />
+                    <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" Text="{loc:Tr Unit_Minutes}" />
+                </StackPanel>
+            </ui:CardControl>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

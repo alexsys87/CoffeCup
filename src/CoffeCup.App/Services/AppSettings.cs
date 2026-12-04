@@ -1,3 +1,5 @@
+using CoffeCup.Core.Awake;
+
 namespace CoffeCup.App.Services;
 
 /// <summary>
@@ -32,6 +34,32 @@ public sealed class AppSettings
 
     public WindowPlacement? Window { get; set; }
 
+    /// <summary>Schedule, triggers, display and power rules.</summary>
+    public AwakeConfig Awake { get; set; } = new();
+
+    /// <summary>Manual state at exit, restored at the next start when <see cref="RememberManualState"/> is on.</summary>
+    public ManualMode ManualMode { get; set; }
+
+    public DateTimeOffset? TimerUntil { get; set; }
+
+    public bool RememberManualState { get; set; } = true;
+
+    /// <summary>Start hidden in the notification area.</summary>
+    public bool StartMinimized { get; set; }
+
+    /// <summary>The close button hides the window to the notification area.</summary>
+    public bool CloseToTray { get; set; } = true;
+
+    public bool ShowNotifications { get; set; } = true;
+
+    /// <summary>The "still running in the tray" hint was shown once.</summary>
+    public bool TrayHintShown { get; set; }
+
+    /// <summary>Last value typed into "custom timer", minutes.</summary>
+    public int CustomTimerMinutes { get; set; } = 90;
+
+    public WebSettings Web { get; set; } = new();
+
     /// <summary>Look for a new release on GitHub at startup (at most about once a day).</summary>
     public bool CheckForUpdates { get; set; } = true;
 
@@ -54,4 +82,18 @@ public sealed class WindowPlacement
     public double Height { get; set; }
 
     public bool Maximized { get; set; }
+}
+
+/// <summary>Web interface and API.</summary>
+public sealed class WebSettings
+{
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>Reachable from other devices; otherwise only from this computer.</summary>
+    public bool AllowLan { get; set; }
+
+    public int Port { get; set; } = 8765;
+
+    /// <summary>Optional PIN for the API; empty means none.</summary>
+    public string Pin { get; set; } = string.Empty;
 }

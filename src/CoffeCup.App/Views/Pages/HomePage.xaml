@@ -11,22 +11,93 @@
         <StackPanel Margin="32,16,32,32" MaxWidth="900">
             <TextBlock Margin="0,0,0,20" FontSize="26" FontWeight="SemiBold" Text="{loc:Tr Home_Header}" />
 
+            <!-- State -->
+            <ui:Card Margin="0,0,0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid Grid.Column="0" Width="96" Height="96" Margin="0,0,20,0">
+                        <Image Source="pack://application:,,,/Assets/cup-on.png" Visibility="{Binding Awake.IsAwake, Converter={StaticResource BoolToVisibility}}" />
+                        <Image Source="pack://application:,,,/Assets/cup-off.png" Visibility="{Binding Awake.IsAwake, Converter={StaticResource InverseBoolToVisibility}}" />
+                    </Grid>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock FontSize="22" FontWeight="SemiBold" Text="{Binding Awake.StatusTitle}" TextWrapping="Wrap" />
+                        <TextBlock Margin="0,4,0,0" Style="{StaticResource SecondaryText}" FontSize="14" Text="{Binding Awake.ReasonsText}" />
+                        <TextBlock Margin="0,4,0,0" Style="{StaticResource SecondaryText}" FontSize="14" Text="{Binding Awake.TimerText}" Visibility="{Binding Awake.TimerText, Converter={StaticResource NullToVisibility}}" />
+                        <TextBlock Margin="0,4,0,0" Style="{StaticResource SecondaryText}" Text="{Binding Awake.ScheduleText}" Visibility="{Binding Awake.ScheduleText, Converter={StaticResource NullToVisibility}}" />
+                    </StackPanel>
+                    <ui:Button
+                        Grid.Column="2"
+                        MinWidth="170"
+                        VerticalAlignment="Center"
+                        Appearance="Primary"
+                        Command="{Binding ToggleCommand}"
+                        Content="{Binding ToggleText}"
+                        Icon="{ui:SymbolIcon Power24}" />
+                </Grid>
+            </ui:Card>
+
+            <!-- Timer -->
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Home_TimerTitle}" />
             <ui:Card Margin="0,0,0,12">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Home_CardTitle}" />
-                    <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Home_CardText}" />
-                    <!-- Computed, localized text from the view model (refreshed on language switch). -->
-                    <TextBlock Margin="0,12,0,0" Text="{Binding ClicksText}" />
-                    <WrapPanel Margin="0,12,0,0">
-                        <ui:Button
-                            Margin="0,0,8,0"
-                            Appearance="Primary"
-                            Command="{Binding ClickCommand}"
-                            Content="{loc:Tr Home_Click}"
-                            Icon="{ui:SymbolIcon Add24}" />
-                        <ui:Button Command="{Binding ResetCommand}" Content="{loc:Tr Home_Reset}" Icon="{ui:SymbolIcon ArrowReset24}" />
+                    <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Home_TimerText}" />
+                    <WrapPanel Margin="0,10,0,0">
+                        <ui:Button Margin="0,0,8,8" Command="{Binding TimerCommand}" CommandParameter="1" Content="{loc:Tr Timer_Hours1}" Icon="{ui:SymbolIcon Timer24}" />
+                        <ui:Button Margin="0,0,8,8" Command="{Binding TimerCommand}" CommandParameter="2" Content="{loc:Tr Timer_Hours2}" Icon="{ui:SymbolIcon Timer24}" />
+                        <ui:Button Margin="0,0,8,8" Command="{Binding TimerCommand}" CommandParameter="3" Content="{loc:Tr Timer_Hours3}" Icon="{ui:SymbolIcon Timer24}" />
+                        <ui:Button Margin="0,0,8,8" Command="{Binding TimerCommand}" CommandParameter="4" Content="{loc:Tr Timer_Hours4}" Icon="{ui:SymbolIcon Timer24}" />
+                        <ui:Button Margin="0,0,8,8" Command="{Binding ExtendCommand}" Content="{loc:Tr Home_Extend}" Icon="{ui:SymbolIcon AddCircle24}" />
                     </WrapPanel>
+                    <WrapPanel Margin="0,4,0,0">
+                        <TextBlock Margin="0,0,8,0" VerticalAlignment="Center" Text="{loc:Tr Home_CustomMinutes}" />
+                        <ui:TextBox Width="90" Margin="0,0,8,8" Text="{Binding CustomMinutesText, UpdateSourceTrigger=PropertyChanged}" />
+                        <ui:Button Margin="0,0,24,8" Command="{Binding CustomTimerCommand}" Content="{loc:Tr Home_Start}" />
+                        <TextBlock Margin="0,0,8,0" VerticalAlignment="Center" Text="{loc:Tr Home_UntilTime}" />
+                        <ui:TextBox Width="90" Margin="0,0,8,8" Text="{Binding UntilText, UpdateSourceTrigger=PropertyChanged}" />
+                        <ui:Button Margin="0,0,8,8" Command="{Binding UntilCommand}" Content="{loc:Tr Home_Start}" />
+                    </WrapPanel>
+                    <TextBlock Foreground="{DynamicResource SystemFillColorCriticalBrush}" Text="{Binding InputError}" Visibility="{Binding InputError, Converter={StaticResource NullToVisibility}}" />
                 </StackPanel>
+            </ui:Card>
+
+            <!-- Screen -->
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Home_ScreenTitle}" />
+            <ui:Card Margin="0,0,0,12">
+                <WrapPanel>
+                    <ui:Button Margin="0,0,8,0" Command="{Binding MonitorOffCommand}" Content="{loc:Tr Home_MonitorOff}" Icon="{ui:SymbolIcon Desktop24}" />
+                    <ui:Button Command="{Binding BlackScreenCommand}" Content="{loc:Tr Home_BlackScreen}" Icon="{ui:SymbolIcon DarkTheme24}" />
+                </WrapPanel>
+            </ui:Card>
+
+            <!-- Live values -->
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Home_NowTitle}" />
+            <ui:Card>
+                <UniformGrid Columns="5">
+                    <StackPanel>
+                        <TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding Awake.CpuText}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Metric_Cpu}" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding Awake.GpuText}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Metric_Gpu}" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding Awake.NetworkText}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Metric_Network}" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding Awake.IdleText}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Metric_Idle}" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding Awake.BatteryText}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Metric_Power}" />
+                    </StackPanel>
+                </UniformGrid>
             </ui:Card>
         </StackPanel>
     </ScrollViewer>

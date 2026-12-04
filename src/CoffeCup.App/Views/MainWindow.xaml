@@ -6,8 +6,8 @@
     xmlns:pages="clr-namespace:CoffeCup.App.Views.Pages"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     Title="CoffeCup"
-    Width="1000"
-    Height="700"
+    Width="1040"
+    Height="760"
     MinWidth="720"
     MinHeight="500"
     ExtendsContentIntoTitleBar="True"
@@ -40,6 +40,26 @@
                 <ui:NavigationViewItem Content="{loc:Tr Nav_Home}" TargetPageType="{x:Type pages:HomePage}">
                     <ui:NavigationViewItem.Icon>
                         <ui:SymbolIcon Symbol="Home24" />
+                    </ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem Content="{loc:Tr Nav_Schedule}" TargetPageType="{x:Type pages:SchedulePage}">
+                    <ui:NavigationViewItem.Icon>
+                        <ui:SymbolIcon Symbol="CalendarClock24" />
+                    </ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem Content="{loc:Tr Nav_Triggers}" TargetPageType="{x:Type pages:TriggersPage}">
+                    <ui:NavigationViewItem.Icon>
+                        <ui:SymbolIcon Symbol="Pulse24" />
+                    </ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem Content="{loc:Tr Nav_Display}" TargetPageType="{x:Type pages:DisplayPage}">
+                    <ui:NavigationViewItem.Icon>
+                        <ui:SymbolIcon Symbol="Desktop24" />
+                    </ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem Content="{loc:Tr Nav_Web}" TargetPageType="{x:Type pages:WebAccessPage}">
+                    <ui:NavigationViewItem.Icon>
+                        <ui:SymbolIcon Symbol="Globe24" />
                     </ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
             </ui:NavigationView.MenuItems>

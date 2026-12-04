@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CoffeCup.App.Localization;
 using CoffeCup.App.Services;
+using CoffeCup.Core.Awake;
 
 namespace CoffeCup.App.ViewModels;
 
@@ -21,8 +22,12 @@ public sealed partial class SettingsPageViewModel : LocalizedViewModel
     [ObservableProperty]
     private LocalizedOption<LanguageMode> _selectedLanguage;
 
-    public SettingsPageViewModel(SettingsService settings, AppearanceService appearance, DialogService dialogs, UpdateService updates)
+    private readonly AwakeService _awake;
+
+    public SettingsPageViewModel(SettingsService settings, AppearanceService appearance, DialogService dialogs, UpdateService updates, AwakeService awake)
     {
+        _awake = awake;
+        TimerEndActions = Enum.GetValues<TimerEndAction>().Select(a => new LocalizedOption<TimerEndAction>(a, $"TimerEnd_{a}")).ToList();
         _settings = settings;
         _appearance = appearance;
         _dialogs = dialogs;
@@ -43,6 +48,76 @@ public sealed partial class SettingsPageViewModel : LocalizedViewModel
     }
 
     public UpdateService Updates { get; }
+
+    public bool Autostart
+    {
+        get => AutostartService.IsEnabled();
+        set
+        {
+            try
+            {
+                AutostartService.Set(value);
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or System.IO.IOException)
+            {
+            }
+
+            OnPropertyChanged();
+        }
+    }
+
+    public bool StartMinimized { get => _settings.Settings.StartMinimized; set => SaveSetting(() => _settings.Settings.StartMinimized = value); }
+
+    public bool CloseToTray { get => _settings.Settings.CloseToTray; set => SaveSetting(() => _settings.Settings.CloseToTray = value); }
+
+    public bool RememberManualState { get => _settings.Settings.RememberManualState; set => SaveSetting(() => _settings.Settings.RememberManualState = value); }
+
+    public bool ShowNotifications { get => _settings.Settings.ShowNotifications; set => SaveSetting(() => _settings.Settings.ShowNotifications = value); }
+
+    public IReadOnlyList<LocalizedOption<TimerEndAction>> TimerEndActions { get; }
+
+    public LocalizedOption<TimerEndAction> SelectedTimerEndAction
+    {
+        get => TimerEndActions.First(a => a.Value == _awake.Config.Power.TimerEndAction);
+        set
+        {
+            if (value != null)
+            {
+                _awake.Config.Power.TimerEndAction = value.Value;
+                _awake.ConfigChanged();
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public bool OnlyOnAcPower
+    {
+        get => _awake.Config.Power.OnlyOnAcPower;
+        set
+        {
+            _awake.Config.Power.OnlyOnAcPower = value;
+            _awake.ConfigChanged();
+            OnPropertyChanged();
+        }
+    }
+
+    public int MinBatteryPercent
+    {
+        get => _awake.Config.Power.MinBatteryPercent;
+        set
+        {
+            _awake.Config.Power.MinBatteryPercent = Math.Clamp(value, 0, 100);
+            _awake.ConfigChanged();
+            OnPropertyChanged();
+        }
+    }
+
+    private void SaveSetting(Action apply, [System.Runtime.CompilerServices.CallerMemberName] string? name = null)
+    {
+        apply();
+        _settings.Save();
+        OnPropertyChanged(name);
+    }
 
     public IReadOnlyList<LocalizedOption<AppTheme>> Themes { get; }
 

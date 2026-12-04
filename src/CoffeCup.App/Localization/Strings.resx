@@ -9,14 +9,161 @@
   <data name="Error_Title" xml:space="preserve"><value>Error</value></data>
   <data name="Nav_Home" xml:space="preserve"><value>Home</value></data>
   <data name="Nav_Settings" xml:space="preserve"><value>Settings</value></data>
-  <data name="Home_Header" xml:space="preserve"><value>Home</value></data>
-  <data name="Home_CardTitle" xml:space="preserve"><value>Sample page</value></data>
-  <data name="Home_CardText" xml:space="preserve"><value>Replace this page with the real content of CoffeCup.</value></data>
-  <data name="Home_Clicks" xml:space="preserve"><value>Button clicked {0} times</value></data>
-  <data name="Home_Click" xml:space="preserve"><value>Click</value></data>
-  <data name="Home_Reset" xml:space="preserve"><value>Reset</value></data>
-  <data name="Home_ResetTitle" xml:space="preserve"><value>Reset the counter?</value></data>
-  <data name="Home_ResetMessage" xml:space="preserve"><value>The counter will start from zero again.</value></data>
+  <data name="Nav_Schedule" xml:space="preserve"><value>Schedule</value></data>
+  <data name="Nav_Triggers" xml:space="preserve"><value>Automatic</value></data>
+  <data name="Nav_Display" xml:space="preserve"><value>Screen</value></data>
+  <data name="Nav_Web" xml:space="preserve"><value>Web interface</value></data>
+  <data name="Home_Header" xml:space="preserve"><value>Coffee break is cancelled</value></data>
+  <data name="Home_TurnOn" xml:space="preserve"><value>Keep awake</value></data>
+  <data name="Home_TurnOff" xml:space="preserve"><value>Turn off</value></data>
+  <data name="Home_TimerTitle" xml:space="preserve"><value>Timer</value></data>
+  <data name="Home_TimerText" xml:space="preserve"><value>Keep the computer awake for a while; then it sleeps by the Windows settings (or does what is chosen in Settings → Power).</value></data>
+  <data name="Timer_Hours1" xml:space="preserve"><value>1 hour</value></data>
+  <data name="Timer_Hours2" xml:space="preserve"><value>2 hours</value></data>
+  <data name="Timer_Hours3" xml:space="preserve"><value>3 hours</value></data>
+  <data name="Timer_Hours4" xml:space="preserve"><value>4 hours</value></data>
+  <data name="Home_Extend" xml:space="preserve"><value>+30 min</value></data>
+  <data name="Home_CustomMinutes" xml:space="preserve"><value>Minutes:</value></data>
+  <data name="Home_UntilTime" xml:space="preserve"><value>Until:</value></data>
+  <data name="Home_Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Home_BadMinutes" xml:space="preserve"><value>Enter a number of minutes from 1 to 10080.</value></data>
+  <data name="Home_BadTime" xml:space="preserve"><value>Enter the time as HH:MM, for example 07:30.</value></data>
+  <data name="Home_ScreenTitle" xml:space="preserve"><value>Screen</value></data>
+  <data name="Home_MonitorOff" xml:space="preserve"><value>Turn off the monitor</value></data>
+  <data name="Home_BlackScreen" xml:space="preserve"><value>Black screen</value></data>
+  <data name="Home_NowTitle" xml:space="preserve"><value>Right now</value></data>
+  <data name="Metric_Cpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="Metric_Gpu" xml:space="preserve"><value>GPU</value></data>
+  <data name="Metric_Network" xml:space="preserve"><value>Network</value></data>
+  <data name="Metric_Idle" xml:space="preserve"><value>No input for</value></data>
+  <data name="Metric_Power" xml:space="preserve"><value>Power</value></data>
+  <data name="Battery_OnBattery" xml:space="preserve"><value>battery</value></data>
+  <data name="Battery_OnAc" xml:space="preserve"><value>charger</value></data>
+  <data name="Battery_None" xml:space="preserve"><value>mains</value></data>
+  <data name="Status_Awake" xml:space="preserve"><value>The computer will not sleep</value></data>
+  <data name="Status_Sleepy" xml:space="preserve"><value>The computer may sleep</value></data>
+  <data name="Status_Paused" xml:space="preserve"><value>Paused by the battery rules</value></data>
+  <data name="Status_Because" xml:space="preserve"><value>Because of: {0}</value></data>
+  <data name="Status_NoReasons" xml:space="preserve"><value>Nothing keeps it awake now</value></data>
+  <data name="Status_TimerLeft" xml:space="preserve"><value>Timer: {0} left (until {1})</value></data>
+  <data name="Status_ScheduleUntil" xml:space="preserve"><value>Schedule: awake until {0}</value></data>
+  <data name="Status_ScheduleFrom" xml:space="preserve"><value>Schedule: next from {0}</value></data>
+  <data name="Reason_Manual" xml:space="preserve"><value>turned on</value></data>
+  <data name="Reason_Timer" xml:space="preserve"><value>timer</value></data>
+  <data name="Reason_Schedule" xml:space="preserve"><value>schedule</value></data>
+  <data name="Reason_Cpu" xml:space="preserve"><value>CPU load</value></data>
+  <data name="Reason_Gpu" xml:space="preserve"><value>GPU load</value></data>
+  <data name="Reason_Network" xml:space="preserve"><value>network traffic</value></data>
+  <data name="Reason_Process" xml:space="preserve"><value>process {0}</value></data>
+  <data name="PowerBlock_OnBattery" xml:space="preserve"><value>On battery</value></data>
+  <data name="PowerBlock_LowBattery" xml:space="preserve"><value>Low battery</value></data>
+  <data name="Schedule_Header" xml:space="preserve"><value>Schedule</value></data>
+  <data name="Schedule_Enable" xml:space="preserve"><value>Keep awake by schedule</value></data>
+  <data name="Schedule_StateOff" xml:space="preserve"><value>Off</value></data>
+  <data name="Schedule_StateActive" xml:space="preserve"><value>Active now</value></data>
+  <data name="Schedule_StateInactive" xml:space="preserve"><value>Not active now</value></data>
+  <data name="Schedule_Help" xml:space="preserve"><value>For every day of the week: from what time to what time the computer must not sleep. Outside these hours it sleeps by the Windows settings. An end earlier than the start continues into the next day (12:00 – 07:00 keeps it awake from noon until 7 in the morning); equal times mean the whole day.</value></data>
+  <data name="Schedule_From" xml:space="preserve"><value>from</value></data>
+  <data name="Schedule_To" xml:space="preserve"><value>to</value></data>
+  <data name="Schedule_BadTime" xml:space="preserve"><value>Time as HH:MM</value></data>
+  <data name="Schedule_DayOff" xml:space="preserve"><value>sleeps as usual</value></data>
+  <data name="Schedule_AllDay" xml:space="preserve"><value>all day</value></data>
+  <data name="Schedule_Overnight" xml:space="preserve"><value>until the next day</value></data>
+  <data name="Schedule_Presets" xml:space="preserve"><value>Quick setup</value></data>
+  <data name="Schedule_PresetWorkdays" xml:space="preserve"><value>Workdays 9:00–18:00</value></data>
+  <data name="Schedule_PresetNights" xml:space="preserve"><value>Every night 22:00–7:00</value></data>
+  <data name="Schedule_PresetAlways" xml:space="preserve"><value>Always</value></data>
+  <data name="Schedule_CopyMonday" xml:space="preserve"><value>Copy Monday to all days</value></data>
+  <data name="Triggers_Header" xml:space="preserve"><value>Automatic</value></data>
+  <data name="Triggers_Help" xml:space="preserve"><value>The computer stays awake while it is busy: high load, a download in progress, a running program. Short spikes are ignored, and after the work ends it waits a little before allowing sleep.</value></data>
+  <data name="Triggers_Cpu" xml:space="preserve"><value>Processor load</value></data>
+  <data name="Triggers_CpuHint" xml:space="preserve"><value>Keep awake while the CPU load is at least {0}%</value></data>
+  <data name="Triggers_Gpu" xml:space="preserve"><value>Graphics card load</value></data>
+  <data name="Triggers_GpuHint" xml:space="preserve"><value>Keep awake while the busiest GPU engine is at least {0}% (rendering, video encoding, AI)</value></data>
+  <data name="Triggers_Network" xml:space="preserve"><value>Network traffic</value></data>
+  <data name="Triggers_NetworkHint" xml:space="preserve"><value>Keep awake while at least {0} KB/s are received or sent (downloads, torrents, backups)</value></data>
+  <data name="Triggers_Processes" xml:space="preserve"><value>Running programs</value></data>
+  <data name="Triggers_ProcessesHint" xml:space="preserve"><value>Keep awake while any of these processes runs: one name per line, e.g. python or ffmpeg</value></data>
+  <data name="Triggers_Timing" xml:space="preserve"><value>Timing</value></data>
+  <data name="Triggers_Sustain" xml:space="preserve"><value>Count load after</value></data>
+  <data name="Triggers_SustainHint" xml:space="preserve"><value>Load must last this long before it counts (programs are counted at once)</value></data>
+  <data name="Triggers_Linger" xml:space="preserve"><value>Keep awake after it ends</value></data>
+  <data name="Triggers_LingerHint" xml:space="preserve"><value>Pauses of a download or between steps of a script do not let the computer sleep</value></data>
+  <data name="Display_Header" xml:space="preserve"><value>Screen</value></data>
+  <data name="Display_KeepOn" xml:space="preserve"><value>Keep the screen on too</value></data>
+  <data name="Display_KeepOnHint" xml:space="preserve"><value>Off: only the computer stays awake, Windows turns the screen off by its own timeout</value></data>
+  <data name="Display_OledTitle" xml:space="preserve"><value>OLED protection</value></data>
+  <data name="Display_OledHelp" xml:space="preserve"><value>A static picture for hours wears OLED screens. When nobody touches the computer, CoffeCup can turn the monitor off or cover it with black while the computer keeps working.</value></data>
+  <data name="Display_IdleAction" xml:space="preserve"><value>When idle</value></data>
+  <data name="Display_IdleActionHint" xml:space="preserve"><value>If a monitor does not turn off, choose the black screen</value></data>
+  <data name="Display_IdleMinutes" xml:space="preserve"><value>Idle time</value></data>
+  <data name="Display_NoScreensaver" xml:space="preserve"><value>No screensaver is chosen in Windows; a black screen is shown instead.</value></data>
+  <data name="Display_SummaryWindows" xml:space="preserve"><value>The screen is turned off by Windows by its own settings.</value></data>
+  <data name="Display_SummaryNever" xml:space="preserve"><value>The screen stays on all the time while the computer is kept awake.</value></data>
+  <data name="Display_SummaryIdle" xml:space="preserve"><value>After {0} min without input: {1}.</value></data>
+  <data name="Display_Test" xml:space="preserve"><value>Try it now</value></data>
+  <data name="IdleAction_None" xml:space="preserve"><value>Do nothing</value></data>
+  <data name="IdleAction_TurnOffMonitor" xml:space="preserve"><value>Turn off the monitor</value></data>
+  <data name="IdleAction_Screensaver" xml:space="preserve"><value>Start the screensaver</value></data>
+  <data name="IdleAction_BlackScreen" xml:space="preserve"><value>Show a black screen</value></data>
+  <data name="Web_Header" xml:space="preserve"><value>Web interface</value></data>
+  <data name="Web_Help" xml:space="preserve"><value>Control CoffeCup from a phone or another computer, and from scripts through a simple HTTP API.</value></data>
+  <data name="Web_Enable" xml:space="preserve"><value>Web interface and API</value></data>
+  <data name="Web_StatusOff" xml:space="preserve"><value>Off</value></data>
+  <data name="Web_StatusLocal" xml:space="preserve"><value>Running, only on this computer</value></data>
+  <data name="Web_StatusLan" xml:space="preserve"><value>Running, available in the local network</value></data>
+  <data name="Web_StatusError" xml:space="preserve"><value>Not started: {0}</value></data>
+  <data name="Web_PortInUse" xml:space="preserve"><value>port {0} is used by another program</value></data>
+  <data name="Web_AllowLan" xml:space="preserve"><value>Access from other devices</value></data>
+  <data name="Web_AllowLanHint" xml:space="preserve"><value>Phones and computers in the local network; Windows may ask to allow access in the firewall</value></data>
+  <data name="Web_Port" xml:space="preserve"><value>Port</value></data>
+  <data name="Web_BadPort" xml:space="preserve"><value>A port from 1024 to 65535</value></data>
+  <data name="Web_Pin" xml:space="preserve"><value>PIN</value></data>
+  <data name="Web_PinHint" xml:space="preserve"><value>Optional; the page and the scripts must give it (header X-Pin)</value></data>
+  <data name="Web_Addresses" xml:space="preserve"><value>Addresses</value></data>
+  <data name="Web_NotRunning" xml:space="preserve"><value>The web interface is not running.</value></data>
+  <data name="Web_Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Web_Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Web_Api" xml:space="preserve"><value>API for scripts</value></data>
+  <data name="Web_ApiHelp" xml:space="preserve"><value>GET /api/status; POST /api/on, /api/off, /api/timer?minutes=N, /api/extend?minutes=N, /api/until?time=HH:MM, /api/monitor-off</value></data>
+  <data name="Tray_Open" xml:space="preserve"><value>Open CoffeCup</value></data>
+  <data name="Tray_TurnOn" xml:space="preserve"><value>Keep awake</value></data>
+  <data name="Tray_TurnOff" xml:space="preserve"><value>Turn off</value></data>
+  <data name="Tray_Timer" xml:space="preserve"><value>Timer</value></data>
+  <data name="Tray_MonitorOff" xml:space="preserve"><value>Turn off the monitor</value></data>
+  <data name="Tray_BlackScreen" xml:space="preserve"><value>Black screen</value></data>
+  <data name="Tray_CancelShutdown" xml:space="preserve"><value>Cancel shutdown</value></data>
+  <data name="Tray_Exit" xml:space="preserve"><value>Exit</value></data>
+  <data name="Tray_RunningHint" xml:space="preserve"><value>CoffeCup keeps working in the notification area. Exit is in the menu of its icon.</value></data>
+  <data name="Settings_Startup" xml:space="preserve"><value>Startup and tray</value></data>
+  <data name="Settings_Autostart" xml:space="preserve"><value>Start with Windows</value></data>
+  <data name="Settings_AutostartHint" xml:space="preserve"><value>Starts hidden in the notification area</value></data>
+  <data name="Settings_StartMinimized" xml:space="preserve"><value>Always start hidden in the tray</value></data>
+  <data name="Settings_CloseToTray" xml:space="preserve"><value>Close button hides to the tray</value></data>
+  <data name="Settings_CloseToTrayHint" xml:space="preserve"><value>Off: closing the window exits CoffeCup and lets the computer sleep</value></data>
+  <data name="Settings_RememberState" xml:space="preserve"><value>Remember the state</value></data>
+  <data name="Settings_RememberStateHint" xml:space="preserve"><value>After a restart, "keep awake" and a running timer continue</value></data>
+  <data name="Settings_Notifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Settings_Power" xml:space="preserve"><value>Power</value></data>
+  <data name="Settings_TimerEnd" xml:space="preserve"><value>When the timer ends</value></data>
+  <data name="Settings_TimerEndHint" xml:space="preserve"><value>Not done while the schedule or a trigger still keeps the computer awake</value></data>
+  <data name="TimerEnd_AllowSleep" xml:space="preserve"><value>Allow sleep</value></data>
+  <data name="TimerEnd_Sleep" xml:space="preserve"><value>Sleep</value></data>
+  <data name="TimerEnd_Hibernate" xml:space="preserve"><value>Hibernate</value></data>
+  <data name="TimerEnd_Shutdown" xml:space="preserve"><value>Shut down</value></data>
+  <data name="TimerEnd_AllowSleep_Notice" xml:space="preserve"><value>The timer has ended: the computer may sleep now.</value></data>
+  <data name="TimerEnd_Sleep_Notice" xml:space="preserve"><value>The timer has ended: the computer goes to sleep.</value></data>
+  <data name="TimerEnd_Hibernate_Notice" xml:space="preserve"><value>The timer has ended: the computer hibernates.</value></data>
+  <data name="TimerEnd_Shutdown_Notice" xml:space="preserve"><value>The timer has ended: the computer shuts down in 60 seconds. Cancel it in the tray menu.</value></data>
+  <data name="TimerEnd_ShutdownComment" xml:space="preserve"><value>CoffeCup: the timer has ended</value></data>
+  <data name="Settings_OnlyAc" xml:space="preserve"><value>Only on AC power</value></data>
+  <data name="Settings_OnlyAcHint" xml:space="preserve"><value>On battery the computer sleeps as usual</value></data>
+  <data name="Settings_MinBattery" xml:space="preserve"><value>Stop below battery charge</value></data>
+  <data name="Settings_MinBatteryHint" xml:space="preserve"><value>0 — never</value></data>
+  <data name="Unit_PerSecond" xml:space="preserve"><value>/s</value></data>
+  <data name="Unit_KBps" xml:space="preserve"><value>KB/s</value></data>
+  <data name="Unit_Seconds" xml:space="preserve"><value>s</value></data>
+  <data name="Unit_Minutes" xml:space="preserve"><value>min</value></data>
   <data name="Unit_B" xml:space="preserve"><value>B</value></data>
   <data name="Unit_KB" xml:space="preserve"><value>KB</value></data>
   <data name="Unit_MB" xml:space="preserve"><value>MB</value></data>
@@ -62,5 +209,5 @@ Close CoffeCup and unpack the archive over the current copy.</value></data>
   <data name="Update_CheckAutomaticallyDescription" xml:space="preserve"><value>At most once a day CoffeCup asks GitHub whether a new release is out. Nothing is downloaded without your consent.</value></data>
   <data name="Update_IncludePrereleases" xml:space="preserve"><value>Offer pre-release versions</value></data>
   <data name="Update_IncludePrereleasesDescription" xml:space="preserve"><value>Also offer releases marked on GitHub as pre-release. They may be less stable.</value></data>
-  <data name="Settings_AboutText" xml:space="preserve"><value>A Windows desktop application.</value></data>
+  <data name="Settings_AboutText" xml:space="preserve"><value>Keeps the computer awake: by hand, by timer, by schedule or while it is busy. Protects OLED screens from a static picture.</value></data>
 </root>
