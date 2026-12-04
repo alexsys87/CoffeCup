@@ -61,6 +61,8 @@ public sealed class ScreenService
         _black.Activate();
     }
 
+    public void CloseBlackScreen() => _black?.Close();
+
     public static bool HasScreensaver()
     {
         using var key = Registry.CurrentUser.OpenSubKey(@"Control Panel\Desktop");

@@ -32,6 +32,9 @@ public partial class MainWindow : FluentWindow
         Loaded += (_, _) => RootNavigation.Navigate(typeof(HomePage));
     }
 
+    /// <summary>Opens a page (tray, smoke test).</summary>
+    public void ShowPage(Type page) => RootNavigation.Navigate(page);
+
     protected override void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e);

@@ -24,9 +24,13 @@ public partial class App : Application
 
     public static new App Current => (App)Application.Current;
 
+    /// <summary>Started by CI with <see cref="SmokeTest.Argument"/>: no dialogs, exit code tells the result.</summary>
+    public static bool IsSmokeTest { get; private set; }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        IsSmokeTest = e.Args.Contains(SmokeTest.Argument, StringComparer.OrdinalIgnoreCase);
         DispatcherUnhandledException += OnUnhandledException;
         TaskScheduler.UnobservedTaskException += (_, args) => args.SetObserved();
 
@@ -75,6 +79,22 @@ public partial class App : Application
         }
 
         _singleInstance.OnActivationRequested(() => Dispatcher.BeginInvoke(ShowMainWindow));
+        if (IsSmokeTest)
+        {
+            _window.Show();
+            Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, async () =>
+            {
+                var code = await SmokeTest.RunAsync(
+                    _window,
+                    appearance,
+                    awake,
+                    _services.GetRequiredService<ScreenService>(),
+                    _services.GetRequiredService<WebHostService>());
+                await ExitAsync(code);
+            });
+            return;
+        }
+
         _ = _services.GetRequiredService<WebHostService>().ApplyAsync();
         _ = _services.GetRequiredService<UpdateService>().CheckOnStartupAsync();
     }
@@ -115,7 +135,7 @@ public partial class App : Application
         }
     }
 
-    public async Task ExitAsync()
+    public async Task ExitAsync(int exitCode = 0)
     {
         if (IsExiting)
         {
@@ -137,7 +157,7 @@ public partial class App : Application
         finally
         {
             _singleInstance?.Dispose();
-            Shutdown();
+            Shutdown(exitCode);
         }
     }
 
@@ -214,8 +234,15 @@ public partial class App : Application
             message += Environment.NewLine + Environment.NewLine + log;
         }
 
-        MessageBox.Show(message, Loc.Get("Error_Title"), MessageBoxButton.OK, MessageBoxImage.Error);
         e.Handled = true;
+        if (IsSmokeTest)
+        {
+            // No dialog on a CI runner: the error is in error.log and the exit code fails the step.
+            Shutdown(2);
+            return;
+        }
+
+        MessageBox.Show(message, Loc.Get("Error_Title"), MessageBoxButton.OK, MessageBoxImage.Error);
     }
 
     /// <summary>Appends the full exception to %LOCALAPPDATA%\CoffeCup\error.log; returns the log path.</summary>

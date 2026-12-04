@@ -65,6 +65,46 @@ jobs:
           path: publish/standalone/CoffeCup.exe
           if-no-files-found: error
 
+      # Starts the real program: every page, themes, languages, timers, black screen, then the web API and
+      # the power request as Windows sees it (powercfg /requests). The app exits by itself with a result code.
+      - name: Smoke test of the application
+        run: |
+          $data = Join-Path $env:LOCALAPPDATA 'CoffeCup'
+          Remove-Item -Recurse -Force $data -ErrorAction SilentlyContinue
+          $p = Start-Process publish/standalone/CoffeCup.exe -ArgumentList '--smoke-test' -PassThru
+          $null = $p.Handle  # keeps the exit code readable later
+          $status = $null
+          for ($i = 0; $i -lt 90 -and -not $status; $i++) {
+            Start-Sleep -Seconds 1
+            if ($p.HasExited) { break }
+            try { $status = Invoke-RestMethod http://localhost:8765/api/status -TimeoutSec 2 } catch { }
+          }
+          if (-not $status) {
+            Get-Content (Join-Path $data 'smoke.log') -ErrorAction SilentlyContinue
+            Get-Content (Join-Path $data 'error.log') -ErrorAction SilentlyContinue
+            throw "The web API did not answer (exited: $($p.HasExited), code: $(if ($p.HasExited) { $p.ExitCode }))"
+          }
+          "status: $($status | ConvertTo-Json -Compress)"
+          $page = Invoke-WebRequest http://localhost:8765/ -UseBasicParsing
+          if ($page.Content -notmatch '<title>CoffeCup</title>') { throw 'The web page is not served' }
+          $on = Invoke-RestMethod -Method Post http://localhost:8765/api/on
+          if (-not $on.awake -or $on.mode -ne 'on') { throw "Not awake after /api/on: $($on | ConvertTo-Json -Compress)" }
+          $requests = powercfg /requests | Out-String
+          $requests
+          if ($requests -notmatch 'CoffeCup') { throw 'Windows does not list a power request of CoffeCup' }
+          $timer = Invoke-RestMethod -Method Post 'http://localhost:8765/api/timer?minutes=90'
+          if ($timer.mode -ne 'timer' -or $timer.timerRemainingSeconds -lt 5300) { throw "Timer not set: $($timer | ConvertTo-Json -Compress)" }
+          $off = Invoke-RestMethod -Method Post http://localhost:8765/api/off
+          if ($off.awake) { throw 'Still awake after /api/off' }
+          $requests = powercfg /requests | Out-String
+          if ($requests -match 'CoffeCup') { throw 'The power request was not released' }
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'The smoke test did not finish' }
+          Get-Content (Join-Path $data 'smoke.log')
+          if ($p.ExitCode -ne 0) {
+            Get-Content (Join-Path $data 'error.log') -ErrorAction SilentlyContinue
+            throw "Smoke test failed with exit code $($p.ExitCode)"
+          }
+
       - name: Install WiX and standard installer UI
         run: |
           dotnet tool install --global wix --version 5.0.2

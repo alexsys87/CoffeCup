@@ -1,12 +1,51 @@
-# CoffeCup
+# CoffeCup ☕
 
-Настольное приложение для Windows на WPF (.NET 8 / 10) в стиле Fluent ([WPF-UI](https://github.com/lepoco/wpfui)):
-светлая и тёмная темы (и «Системная»), английский и русский интерфейс, MSI-установщик,
-автообновление из релизов GitHub.
+Не даёт компьютеру с Windows уснуть: по кнопке, на время, по расписанию или пока он занят делом
+(загрузка процессора или видеокарты, сетевой трафик, запущенная программа). Бережёт OLED-мониторы:
+при бездействии выключает монитор, запускает заставку или показывает чёрный экран, пока компьютер работает.
+Живёт в области уведомлений, управляется с телефона через веб-интерфейс и из скриптов через HTTP API.
+
+Интерфейс — WPF в стиле Fluent ([WPF-UI](https://github.com/lepoco/wpfui)), светлая/тёмная/системная тема,
+русский и английский языки, сборки для .NET 8 и .NET 10, MSI-установщик, автообновление из релизов GitHub.
+
+## Возможности
+
+| | |
+|---|---|
+| Вручную | «Не давать спать» — до выключения; состояние можно запоминать между перезапусками |
+| Таймер | 1, 2, 3, 4 часа, своё число минут, «до 07:30», «+30 мин» к идущему таймеру |
+| После таймера | разрешить сон, спящий режим, гибернация или выключение (через 60 с, можно отменить из трея) |
+| Расписание | на каждый день недели своё окно «с … до …»; конец раньше начала — до следующего дня (12:00–07:00); пресеты «Будни», «Ночи», «Всегда» |
+| Автоматически | загрузка процессора ≥ N %, загрузка видеокарты ≥ N % (как в диспетчере задач), трафик ≥ N КБ/с, запущен процесс (`python`, `ffmpeg`…); задержка срабатывания и «не спать ещё N минут» после окончания |
+| Экран | держать экран включённым или нет; защита OLED: через N минут без действий выключить монитор / запустить заставку / чёрный экран |
+| Батарея | только от сети; пауза при заряде ниже N % |
+| Трей | значок «горячая чашка» / «остывшая чашка», подсказка с причиной и остатком таймера, меню с таймерами и выключением монитора |
+| Веб-интерфейс | страница для телефона и API; только этот компьютер или вся локальная сеть, необязательный PIN, защита от запросов с чужих сайтов |
+| Прочее | автозапуск с Windows (свёрнутым), один экземпляр, видно в `powercfg /requests` |
+
+## API для скриптов
+
+```bash
+curl http://localhost:8765/api/status
+curl -X POST "http://localhost:8765/api/timer?minutes=120"
+curl -X POST "http://localhost:8765/api/extend?minutes=30"
+curl -X POST "http://localhost:8765/api/until?time=07:30"
+curl -X POST http://localhost:8765/api/on
+curl -X POST http://localhost:8765/api/off
+curl -X POST http://localhost:8765/api/monitor-off
+```
+
+```python
+import requests
+requests.post("http://localhost:8765/api/on")          # перед долгой загрузкой
+...
+requests.post("http://localhost:8765/api/off")         # после неё
+```
+
+С PIN-кодом добавьте заголовок `X-Pin: <код>` (или `?pin=<код>`).
+Проще всего для скрипта — триггер «Запущенные программы» с именем `python`: ничего вызывать не нужно.
 
 ## Сборка
-
-Нужен .NET SDK (см. `global.json`); для обоих целевых фреймворков поставьте SDK всех используемых версий.
 
 ```powershell
 dotnet build CoffeCup.sln -c Release
@@ -14,34 +53,11 @@ dotnet test tests/CoffeCup.Core.Tests -c Release
 dotnet run --project src/CoffeCup.App -f net10.0-windows
 ```
 
-Автономный exe (без установленного .NET):
-
-```powershell
-dotnet publish src/CoffeCup.App -f net10.0-windows -p:PublishProfile=win-x64-standalone
-```
-
-MSI локально (PowerShell 7, WiX 5):
-
-```powershell
-dotnet tool install --global wix --version 5.0.2
-wix extension add --global WixToolset.UI.wixext/5.0.2
-dotnet publish src/CoffeCup.App -f net10.0-windows -p:PublishProfile=win-x64-standalone -o publish/standalone
-./installer/Build-Msi.ps1 -PublishDirectory publish/standalone -DotNetMajor 10 -ProductVersion 0.1.0
-```
-
-## Строки интерфейса
-
-Таблица строк — `src/CoffeCup.App/Localization/generate_strings.py` (ключ, English, русский).
-После правки: `python3 src/CoffeCup.App/Localization/generate_strings.py` и коммит всех трёх файлов.
-В XAML: `Text="{loc:Tr Key}"`, в коде: `Loc.Get("Key")`, `Loc.Format("Key", args)`.
+Автономный exe: `dotnet publish src/CoffeCup.App -f net10.0-windows -p:PublishProfile=win-x64-standalone`.
+MSI: см. `installer/Build-Msi.ps1` (WiX 5). Иконки рисует `python3 tools/make_icons.py` (Pillow).
+Строки интерфейса — таблица `src/CoffeCup.App/Localization/generate_strings.py`.
 
 ## Релиз
 
-```bash
-git tag v0.1.0 && git push origin v0.1.0
-```
-
-Workflow `release` собирает варианты, проверяет MSI и публикует релиз с файлами
-`CoffeCup-netN-win-x64.msi`, `…-standalone.zip`, `…-win-x64.zip` и `SHA256SUMS.txt`.
-Тег `v1.2.3-beta.1` публикует предварительный релиз.
-Программа находит новые релизы в «Настройки → Обновления».
+`git tag v0.1.0 && git push origin v0.1.0` — workflow `release` соберёт MSI, автономный exe и обычную
+сборку для .NET 8 и .NET 10 и опубликует релиз; программа найдёт его в «Настройки → Обновления».
