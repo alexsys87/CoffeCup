@@ -7,6 +7,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Kestrel for the web interface: no URL ACL or admin rights needed (as in LanMirror). -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="CoffeCup.Core.Tests" />
   </ItemGroup>
 
