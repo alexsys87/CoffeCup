@@ -112,7 +112,7 @@
             </ui:Card>
 
             <TextBlock Margin="0,12,0,0" Style="{StaticResource SectionTitle}" Text="{loc:Tr Wake_Header}" />
-            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon Alarm24}" IsEnabled="{Binding Enabled}">
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon ClockAlarm24}" IsEnabled="{Binding Enabled}">
                 <ui:CardControl.Header>
                     <StackPanel>
                         <TextBlock Text="{loc:Tr Wake_Enable}" />
