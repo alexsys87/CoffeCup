@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.Windows;
 using CommunityToolkit.Mvvm.Input;
+using System.Windows.Media;
+using CoffeCup.App.Helpers;
 using CoffeCup.App.Localization;
 using CoffeCup.App.Services;
 
@@ -12,6 +14,7 @@ public sealed partial class WebAccessPageViewModel : LocalizedViewModel
     private readonly SettingsService _settings;
     private string _portText;
     private string _pin;
+    private string? _qrUrl;
 
     public WebAccessPageViewModel(SettingsService settings, WebHostService web)
     {
@@ -19,10 +22,12 @@ public sealed partial class WebAccessPageViewModel : LocalizedViewModel
         Web = web;
         _portText = settings.Settings.Web.Port.ToString(System.Globalization.CultureInfo.InvariantCulture);
         _pin = settings.Settings.Web.Pin;
+        UpdateQr();
         web.PropertyChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(Urls));
             OnPropertyChanged(nameof(Examples));
+            UpdateQr();
         };
     }
 
@@ -79,6 +84,29 @@ public sealed partial class WebAccessPageViewModel : LocalizedViewModel
 
     public IReadOnlyList<string> Urls => Web.Urls;
 
+    /// <summary>Addresses other devices can use (not localhost); the QR code shows one of them.</summary>
+    public IReadOnlyList<string> LanUrls => Web.Urls.Skip(1).ToList();
+
+    public bool HasLanUrls => LanUrls.Count > 0;
+
+    public bool HasSeveralLanUrls => LanUrls.Count > 1;
+
+    /// <summary>The address in the QR code.</summary>
+    public string? QrUrl
+    {
+        get => _qrUrl;
+        set
+        {
+            if (SetProperty(ref _qrUrl, value))
+            {
+                OnPropertyChanged(nameof(QrCode));
+            }
+        }
+    }
+
+    /// <summary>Scan with a phone to open the page. The PIN is not in it.</summary>
+    public ImageSource? QrCode => QrUrl is { Length: > 0 } url ? QrImage.Create(url) : null;
+
     /// <summary>Ready-to-copy calls for scripts.</summary>
     public string Examples
     {
@@ -132,5 +160,16 @@ public sealed partial class WebAccessPageViewModel : LocalizedViewModel
         _settings.Save();
         await Web.ApplyAsync();
         OnPropertyChanged(string.Empty);
+        UpdateQr();
+    }
+
+    /// <summary>Keeps the chosen address while it still exists, otherwise takes the first one.</summary>
+    private void UpdateQr()
+    {
+        var urls = LanUrls;
+        QrUrl = QrUrl != null && urls.Contains(QrUrl) ? QrUrl : urls.Count > 0 ? urls[0] : null;
+        OnPropertyChanged(nameof(LanUrls));
+        OnPropertyChanged(nameof(HasLanUrls));
+        OnPropertyChanged(nameof(HasSeveralLanUrls));
     }
 }

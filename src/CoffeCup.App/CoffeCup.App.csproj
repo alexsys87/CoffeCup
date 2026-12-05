@@ -22,6 +22,7 @@
     <PackageReference Include="WPF-UI" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="QRCoder" />
   </ItemGroup>
 
   <ItemGroup>

@@ -70,6 +70,22 @@ public sealed class AppSettings
 
     /// <summary>When the last successful update check happened.</summary>
     public DateTimeOffset? LastUpdateCheck { get; set; }
+
+    /// <summary>
+    /// The lid action of the power plan before <see cref="LidService"/> changed it; null while it is not changed.
+    /// Kept here so that the next start puts it back after a crash.
+    /// </summary>
+    public LidOverride? LidOverride { get; set; }
+}
+
+/// <summary>Original "when I close the lid" values of a power plan (0 do nothing, 1 sleep, 2 hibernate, 3 shut down).</summary>
+public sealed class LidOverride
+{
+    public Guid Scheme { get; set; }
+
+    public uint Ac { get; set; }
+
+    public uint Dc { get; set; }
 }
 
 /// <summary>Main window bounds (in the "normal" state) and whether it was maximized.</summary>

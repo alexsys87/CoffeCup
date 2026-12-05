@@ -25,9 +25,12 @@ public sealed partial class SettingsPageViewModel : LocalizedViewModel
     private readonly AwakeService _awake;
     private readonly HotkeyService _hotkeys;
 
-    public SettingsPageViewModel(SettingsService settings, AppearanceService appearance, DialogService dialogs, UpdateService updates, AwakeService awake, HotkeyService hotkeys)
+    private string _commandResult = string.Empty;
+
+    public SettingsPageViewModel(SettingsService settings, AppearanceService appearance, DialogService dialogs, UpdateService updates, AwakeService awake, HotkeyService hotkeys, LidService lid)
     {
         _awake = awake;
+        Lid = lid;
         _hotkeys = hotkeys;
         TimerEndActions = Enum.GetValues<TimerEndAction>().Select(a => new LocalizedOption<TimerEndAction>(a, $"TimerEnd_{a}")).ToList();
         TimerWarnings =
@@ -148,6 +151,49 @@ public sealed partial class SettingsPageViewModel : LocalizedViewModel
 
         _settings.Save();
         _hotkeys.Apply();
+    }
+
+    public LidService Lid { get; }
+
+    public bool KeepAwakeWithLidClosed
+    {
+        get => _awake.Config.Power.KeepAwakeWithLidClosed;
+        set
+        {
+            _awake.Config.Power.KeepAwakeWithLidClosed = value;
+            _awake.ConfigChanged();
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>Command line run when the timer ends.</summary>
+    public string TimerEndCommand
+    {
+        get => _awake.Config.Power.TimerEndCommand;
+        set
+        {
+            _awake.Config.Power.TimerEndCommand = value?.Trim() ?? string.Empty;
+            _awake.ConfigChanged();
+            CommandResult = string.Empty;
+            OnPropertyChanged();
+            RunCommandNowCommand.NotifyCanExecuteChanged();
+        }
+    }
+
+    public string CommandResult
+    {
+        get => _commandResult;
+        private set => SetProperty(ref _commandResult, value);
+    }
+
+    private bool CanRunCommandNow() => _awake.HasTimerEndCommand;
+
+    /// <summary>Tries the command without waiting for the timer.</summary>
+    [RelayCommand(CanExecute = nameof(CanRunCommandNow), AllowConcurrentExecutions = false)]
+    private async Task RunCommandNowAsync()
+    {
+        CommandResult = Loc.Get("Command_Running");
+        CommandResult = await _awake.RunTimerEndCommandAsync(notify: false);
     }
 
     public bool OnlyOnAcPower

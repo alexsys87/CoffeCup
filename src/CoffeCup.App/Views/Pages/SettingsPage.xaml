@@ -88,6 +88,24 @@
                 </ui:CardControl.Header>
                 <ComboBox MinWidth="220" DisplayMemberPath="Text" ItemsSource="{Binding TimerEndActions}" SelectedItem="{Binding SelectedTimerEndAction}" />
             </ui:CardControl>
+            <ui:Card Margin="0,0,0,4">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ui:SymbolIcon Margin="0,0,16,0" VerticalAlignment="Top" FontSize="24" Symbol="WindowConsole20" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="{loc:Tr Settings_TimerCommand}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" TextWrapping="Wrap" Text="{loc:Tr Settings_TimerCommandHint}" />
+                        <DockPanel Margin="0,8,0,0">
+                            <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Command="{Binding RunCommandNowCommand}" Content="{loc:Tr Settings_TimerCommandRun}" Icon="{ui:SymbolIcon Play24}" />
+                            <ui:TextBox FontFamily="Consolas" PlaceholderText="{loc:Tr Settings_TimerCommandPlaceholder}" Text="{Binding TimerEndCommand, UpdateSourceTrigger=LostFocus}" />
+                        </DockPanel>
+                        <TextBlock Margin="0,4,0,0" Style="{StaticResource SecondaryText}" Text="{Binding CommandResult}" Visibility="{Binding CommandResult, Converter={StaticResource NullToVisibility}}" />
+                    </StackPanel>
+                </Grid>
+            </ui:Card>
             <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon AlertOn24}">
                 <ui:CardControl.Header>
                     <StackPanel>
@@ -96,6 +114,16 @@
                     </StackPanel>
                 </ui:CardControl.Header>
                 <ComboBox MinWidth="220" DisplayMemberPath="Text" ItemsSource="{Binding TimerWarnings}" SelectedItem="{Binding SelectedTimerWarning}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon LaptopShield20}" Visibility="{Binding Lid.LidPresent, Converter={StaticResource BoolToVisibility}}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_Lid}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" TextWrapping="Wrap" Text="{loc:Tr Settings_LidHint}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{Binding Lid.StatusText}" Visibility="{Binding Lid.StatusText, Converter={StaticResource NullToVisibility}}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding KeepAwakeWithLidClosed}" />
             </ui:CardControl>
             <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon PlugConnected24}">
                 <ui:CardControl.Header>

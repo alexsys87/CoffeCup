@@ -19,6 +19,9 @@ public sealed class AwakeService : LocalizedViewModel, IAwakeRemote, IDisposable
 {
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(2);
 
+    /// <summary>How long sleep or hibernation waits for the timer-end command.</summary>
+    private static readonly TimeSpan CommandTimeout = TimeSpan.FromSeconds(60);
+
     private readonly SettingsService _settings;
     private readonly PowerRequest _power;
     private readonly ScreenService _screen;
@@ -47,6 +50,9 @@ public sealed class AwakeService : LocalizedViewModel, IAwakeRemote, IDisposable
 
     /// <summary>Raised on the UI thread when the timer ends within <see cref="PowerSettings.TimerWarningMinutes"/>.</summary>
     public event EventHandler? TimerWarning;
+
+    /// <summary>Raised on the UI thread after a page changed <see cref="Config"/> (see <see cref="ConfigChanged"/>).</summary>
+    public event EventHandler? ConfigUpdated;
 
     public AwakeEngine Engine { get; }
 
@@ -188,6 +194,7 @@ public sealed class AwakeService : LocalizedViewModel, IAwakeRemote, IDisposable
     {
         _settings.Save();
         Tick(LastSample);
+        ConfigUpdated?.Invoke(this, EventArgs.Empty);
     }
 
     public void TurnOffMonitor() => _screen.TurnOffMonitor();
@@ -331,6 +338,9 @@ public sealed class AwakeService : LocalizedViewModel, IAwakeRemote, IDisposable
     {
         var action = Config.Power.TimerEndAction;
         Notification?.Invoke(this, ("CoffeCup", Loc.Get($"TimerEnd_{action}_Notice")));
+
+        // The command runs even when another rule keeps the computer awake: it belongs to the timer, not to sleep.
+        var command = HasTimerEndCommand ? RunTimerEndCommandAsync(notify: true) : Task.FromResult(string.Empty);
         if (Decision.KeepSystem)
         {
             // Another rule (schedule, a trigger) still keeps the computer awake: do not force sleep or shutdown.
@@ -342,11 +352,14 @@ public sealed class AwakeService : LocalizedViewModel, IAwakeRemote, IDisposable
             case TimerEndAction.Sleep:
             case TimerEndAction.Hibernate:
                 _power.Release();
-                // Give the notification a moment before the screen goes dark.
                 _dispatcher.InvokeAsync(async () =>
                 {
-                    await Task.Delay(TimeSpan.FromSeconds(5));
-                    NativeMethods.SetSuspendState(action == TimerEndAction.Hibernate, false, false);
+                    // Give the notification a moment before the screen goes dark, and the command time to finish.
+                    await Task.WhenAll(Task.Delay(TimeSpan.FromSeconds(5)), Task.WhenAny(command, Task.Delay(CommandTimeout)));
+                    if (!Decision.KeepSystem)
+                    {
+                        NativeMethods.SetSuspendState(action == TimerEndAction.Hibernate, false, false);
+                    }
                 });
                 break;
             case TimerEndAction.Shutdown:
@@ -354,6 +367,64 @@ public sealed class AwakeService : LocalizedViewModel, IAwakeRemote, IDisposable
                 ShutdownPending = true;
                 break;
         }
+    }
+
+    public bool HasTimerEndCommand => !string.IsNullOrWhiteSpace(Config.Power.TimerEndCommand);
+
+    /// <summary>
+    /// Runs <see cref="PowerSettings.TimerEndCommand"/> hidden via cmd.exe and waits up to a minute for it; returns
+    /// a line about the result. With <paramref name="notify"/> a failure is also shown as a notification.
+    /// </summary>
+    public async Task<string> RunTimerEndCommandAsync(bool notify)
+    {
+        var command = Config.Power.TimerEndCommand?.Trim() ?? string.Empty;
+        if (command.Length == 0)
+        {
+            return string.Empty;
+        }
+
+        string result;
+        var failed = true;
+        try
+        {
+            using var process = Process.Start(new ProcessStartInfo("cmd.exe", $"/d /s /c \"{command}\"")
+            {
+                CreateNoWindow = true,
+                UseShellExecute = false,
+                WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            });
+            if (process is null)
+            {
+                result = Loc.Get("Command_NotStarted");
+            }
+            else
+            {
+                using var timeout = new CancellationTokenSource(CommandTimeout);
+                try
+                {
+                    await process.WaitForExitAsync(timeout.Token);
+                    failed = process.ExitCode != 0;
+                    result = failed ? Loc.Format("Command_ExitCode", process.ExitCode) : Loc.Get("Command_Done");
+                }
+                catch (OperationCanceledException)
+                {
+                    // Still running: it is left alone, sleep or shutdown does not wait any longer.
+                    failed = false;
+                    result = Loc.Get("Command_StillRunning");
+                }
+            }
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            result = Loc.Get("Command_NotStarted") + " " + ex.Message;
+        }
+
+        if (notify && failed)
+        {
+            Notification?.Invoke(this, ("CoffeCup", Loc.Get("Command_Title") + ": " + result));
+        }
+
+        return result;
     }
 
     private RemoteStatus BuildRemoteStatus() => RemoteStatusFactory.Create(

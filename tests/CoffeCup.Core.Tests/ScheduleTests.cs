@@ -84,4 +84,113 @@ public sealed class ScheduleTests
         s.Normalize();
         Assert.Equal(7, s.Days.Count);
     }
+
+    [Fact]
+    public void Extra_windows_of_a_day_are_active()
+    {
+        var s = Schedule(DayOfWeek.Monday, "9:00", "13:00");
+        s.Days[(int)DayOfWeek.Monday].Extra.Add(new TimeWindow { Start = new(14, 0, 0), End = new(18, 0, 0) });
+
+        Assert.True(ScheduleEvaluator.IsActive(s, Mon(12, 59)));
+        Assert.False(ScheduleEvaluator.IsActive(s, Mon(13, 30)));
+        Assert.True(ScheduleEvaluator.IsActive(s, Mon(14)));
+        Assert.False(ScheduleEvaluator.IsActive(s, Mon(18)));
+        Assert.Equal(Mon(13), ScheduleEvaluator.NextChange(s, Mon(10)));
+        Assert.Equal(Mon(14), ScheduleEvaluator.NextChange(s, Mon(13, 30)));
+    }
+
+    [Fact]
+    public void Extra_overnight_window_continues_into_the_next_day()
+    {
+        var s = Schedule(DayOfWeek.Monday, "9:00", "12:00");
+        s.Days[(int)DayOfWeek.Monday].Extra.Add(new TimeWindow { Start = new(23, 0, 0), End = new(2, 0, 0) });
+
+        Assert.True(ScheduleEvaluator.IsActive(s, Mon(1).AddDays(1)));
+        Assert.False(ScheduleEvaluator.IsActive(s, Mon(2).AddDays(1)));
+    }
+
+    [Fact]
+    public void Overlapping_windows_merge()
+    {
+        var s = Schedule(DayOfWeek.Monday, "9:00", "13:00");
+        s.Days[(int)DayOfWeek.Monday].Extra.Add(new TimeWindow { Start = new(12, 0, 0), End = new(15, 0, 0) });
+
+        Assert.Equal(Mon(15), ScheduleEvaluator.NextChange(s, Mon(10)));
+        Assert.Equal(Mon(9).AddDays(7), ScheduleEvaluator.NextStart(s, Mon(10)));
+    }
+
+    [Fact]
+    public void Day_off_skips_its_windows_but_not_the_night_before()
+    {
+        var s = Schedule(DayOfWeek.Monday, "22:00", "07:00");
+        s.Days[(int)DayOfWeek.Tuesday] = new DaySchedule { Enabled = true, Start = new(9, 0, 0), End = new(18, 0, 0) };
+        var tuesday = DateOnly.FromDateTime(Mon(0).AddDays(1));
+        s.Exceptions.Add(new DayOffRange { From = tuesday, To = tuesday });
+
+        Assert.True(ScheduleEvaluator.IsActive(s, Mon(23)));
+        Assert.True(ScheduleEvaluator.IsActive(s, Mon(6).AddDays(1)));       // Monday's night still ends at 07:00
+        Assert.False(ScheduleEvaluator.IsActive(s, Mon(12).AddDays(1)));     // Tuesday's own window is off
+        Assert.Equal(Mon(7).AddDays(1), ScheduleEvaluator.NextChange(s, Mon(23)));
+    }
+
+    [Fact]
+    public void Vacation_is_skipped_by_next_change_and_next_start()
+    {
+        var s = Schedule(DayOfWeek.Monday, "9:00", "18:00");
+        var monday = DateOnly.FromDateTime(Mon(0));
+        s.Exceptions.Add(new DayOffRange { From = monday, To = monday.AddDays(13) });
+
+        Assert.False(ScheduleEvaluator.IsActive(s, Mon(12)));
+        Assert.False(ScheduleEvaluator.IsActive(s, Mon(12).AddDays(7)));
+        Assert.Equal(Mon(9).AddDays(14), ScheduleEvaluator.NextChange(s, Mon(8)));
+        Assert.Equal(Mon(9).AddDays(14), ScheduleEvaluator.NextStart(s, Mon(8)));
+    }
+
+    [Fact]
+    public void Next_start_skips_the_window_that_already_runs()
+    {
+        var s = Schedule(DayOfWeek.Monday, "3:00", "4:00");
+
+        Assert.Equal(Mon(3), ScheduleEvaluator.NextStart(s, Mon(2, 59)));
+        Assert.Equal(Mon(3).AddDays(7), ScheduleEvaluator.NextStart(s, Mon(3, 30)));
+    }
+
+    [Fact]
+    public void Next_start_is_not_a_continuation_after_midnight()
+    {
+        // Monday 22:00–00:00 and Tuesday 00:00–07:00 are one period: it starts at 22:00 only.
+        var s = Schedule(DayOfWeek.Monday, "22:00", "0:00");
+        s.Days[(int)DayOfWeek.Tuesday] = new DaySchedule { Enabled = true, Start = new(0, 0, 0), End = new(7, 0, 0) };
+
+        Assert.Equal(Mon(22).AddDays(7), ScheduleEvaluator.NextStart(s, Mon(23)));
+    }
+
+    [Fact]
+    public void Next_start_is_null_without_windows()
+    {
+        var s = new WeeklySchedule { Enabled = true };
+
+        Assert.Null(ScheduleEvaluator.NextStart(s, Mon(12)));
+
+        var off = Schedule(DayOfWeek.Monday, "9:00", "18:00");
+        off.Enabled = false;
+        Assert.Null(ScheduleEvaluator.NextStart(off, Mon(8)));
+    }
+
+    [Fact]
+    public void Normalize_repairs_extra_windows_and_exceptions()
+    {
+        var day = new DateOnly(2026, 12, 31);
+        var s = new WeeklySchedule
+        {
+            Exceptions = [null!, new DayOffRange { From = day, To = day.AddDays(-3) }],
+        };
+        s.Days[1].Extra = null!;
+        s.Normalize();
+
+        Assert.Empty(s.Days[1].Extra);
+        var e = Assert.Single(s.Exceptions);
+        Assert.Equal(day.AddDays(-3), e.From);
+        Assert.Equal(day, e.To);
+    }
 }

@@ -68,6 +68,22 @@
                 </StackPanel>
             </ui:Card>
 
+            <StackPanel Visibility="{Binding HasLanUrls, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Web_Qr}" />
+                <ui:Card Margin="0,0,0,20">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Padding="0" CornerRadius="4" ClipToBounds="True">
+                            <Image Width="180" Height="180" RenderOptions.EdgeMode="Aliased" Source="{Binding QrCode}" />
+                        </Border>
+                        <StackPanel Margin="20,0,0,0" VerticalAlignment="Center" MaxWidth="420">
+                            <TextBlock Margin="0,0,0,8" TextWrapping="Wrap" Text="{loc:Tr Web_QrHint}" />
+                            <ComboBox Margin="0,0,0,8" HorizontalAlignment="Left" MinWidth="240" ItemsSource="{Binding LanUrls}" SelectedItem="{Binding QrUrl}" Visibility="{Binding HasSeveralLanUrls, Converter={StaticResource BoolToVisibility}}" />
+                            <TextBlock FontFamily="Consolas" Text="{Binding QrUrl}" />
+                        </StackPanel>
+                    </StackPanel>
+                </ui:Card>
+            </StackPanel>
+
             <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Web_Api}" />
             <ui:Card>
                 <StackPanel>

@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using CoffeCup.App.Helpers;
 using CoffeCup.App.Views;
 using CoffeCup.App.Native;
 using CoffeCup.App.Views.Pages;
@@ -11,7 +12,8 @@ namespace CoffeCup.App.Services;
 
 /// <summary>
 /// "--smoke-test": exercises the real UI on a CI runner (every page, both themes, both languages, timers,
-/// the black screen, the timer warning, hotkeys, the command pipe, process rules), then starts the web interface and stays alive for <see cref="WebWindow"/> so the
+/// the black screen, the timer warning, hotkeys, the command pipe, process rules, the wake timer, the power plan,
+/// the timer-end command, the QR code), then starts the web interface and stays alive for <see cref="WebWindow"/> so the
 /// workflow can call the API and check "powercfg /requests". Writes %LOCALAPPDATA%\CoffeCup\smoke.log.
 /// </summary>
 public static class SmokeTest
@@ -21,7 +23,7 @@ public static class SmokeTest
 
     public static string LogPath => Path.Combine(SettingsService.DataFolder, "smoke.log");
 
-    public static async Task<int> RunAsync(MainWindow window, AppearanceService appearance, AwakeService awake, ScreenService screen, WebHostService web, HotkeyService hotkeys)
+    public static async Task<int> RunAsync(MainWindow window, AppearanceService appearance, AwakeService awake, ScreenService screen, WebHostService web, HotkeyService hotkeys, WakeTimerService wake, LidService lid)
     {
         var log = new List<string>();
         void Step(string text) => log.Add($"{DateTime.Now:HH:mm:ss.fff} {text}");
@@ -109,6 +111,57 @@ public static class SmokeTest
             triggers.ProcessesEnabled = enabled;
             triggers.Processes = rules;
             awake.ConfigChanged();
+
+            // Schedule with two windows a day and a day off; the wake timer is set for the next start.
+            var schedule = awake.Config.Schedule;
+            var savedDays = schedule.Days;
+            var (scheduleOn, wakeOn) = (schedule.Enabled, schedule.WakeToStart);
+            schedule.Days = Enumerable.Range(0, 7).Select(_ => new DaySchedule
+            {
+                Enabled = true,
+                Start = new TimeSpan(3, 0, 0),
+                End = new TimeSpan(4, 0, 0),
+                Extra = [new TimeWindow { Start = new TimeSpan(5, 0, 0), End = new TimeSpan(6, 0, 0) }],
+            }).ToList();
+            var tomorrow = DateOnly.FromDateTime(DateTime.Today.AddDays(1));
+            schedule.Exceptions.Add(new DayOffRange { From = tomorrow, To = tomorrow });
+            schedule.Enabled = true;
+            schedule.WakeToStart = true;
+            awake.ConfigChanged();
+            window.ShowPage(typeof(SchedulePage));
+            await Task.Delay(400);
+            Expect(wake.State != WakeTimerState.Off, "wake timer set");
+            Expect(wake.State == WakeTimerState.Unsupported || wake.NextWake?.Date == DateTime.Today.AddDays(DateTime.Now.TimeOfDay < new TimeSpan(5, 0, 0) ? 0 : 2), "wake skips the day off: " + wake.NextWake);
+            Step($"wake timer: {wake.State} {wake.NextWake:yyyy-MM-dd HH:mm}");
+            schedule.Days = savedDays;
+            schedule.Exceptions.Clear();
+            (schedule.Enabled, schedule.WakeToStart) = (scheduleOn, wakeOn);
+            awake.ConfigChanged();
+            Expect(wake.State == WakeTimerState.Off || scheduleOn, "wake timer cancelled");
+
+            // Power plan values are readable; the lid action is not changed on a runner.
+            var scheme = PowerPlan.ActiveScheme();
+            Step($"power plan {scheme}: lid present {lid.LidPresent}, lid action {(scheme is { } g ? PowerPlan.Read(g, PowerPlan.ButtonsSubgroup, PowerPlan.LidAction) : null)}, wake timers {(scheme is { } h ? PowerPlan.Read(h, PowerPlan.SleepSubgroup, PowerPlan.WakeTimers) : null)}");
+
+            // The timer-end command runs when a real timer ends.
+            var marker = Path.Combine(SettingsService.DataFolder, "timer-command.txt");
+            File.Delete(marker);
+            awake.Config.Power.TimerEndCommand = $"echo done> \"{marker}\"";
+            awake.ConfigChanged();
+            awake.StartTimer(TimeSpan.FromSeconds(2));
+            for (var i = 0; i < 30 && !File.Exists(marker); i++)
+            {
+                await Task.Delay(500);
+            }
+
+            Expect(File.Exists(marker), "timer-end command ran");
+            Expect(await awake.RunTimerEndCommandAsync(notify: false) is { Length: > 0 }, "command result");
+            awake.Config.Power.TimerEndCommand = string.Empty;
+            awake.ConfigChanged();
+            Step("timer-end command");
+
+            Expect(QrImage.Create("http://192.168.1.20:8765/") is { Width: > 20 }, "QR code");
+            Step("QR code");
 
             await web.ApplyAsync();
             Expect(web.IsRunning, "web interface running: " + web.StatusText);
