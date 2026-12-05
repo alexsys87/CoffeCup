@@ -10,6 +10,8 @@ public sealed class WebServerTests
 {
     private static readonly string[] ExpectedActions = ["timer", "until", "on"];
 
+    private static readonly string[] ExpectedNewActions = ["toggle", "black-screen"];
+
     private sealed class FakeRemote : IAwakeRemote
     {
         public List<RemoteRequest> Requests { get; } = [];
@@ -146,6 +148,18 @@ public sealed class WebServerTests
         if (Socket.OSSupportsIPv6)
         {
             Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"http://[::1]:{port}/api/status")).StatusCode);
+        }
+    }
+
+    [Fact]
+    public async Task Toggle_and_black_screen_are_commands()
+    {
+        var (server, client, remote) = await StartAsync();
+        await using (server)
+        {
+            Assert.Equal(HttpStatusCode.OK, (await client.PostAsync("/api/toggle", null)).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await client.PostAsync("/api/black-screen", null)).StatusCode);
+            Assert.Equal(ExpectedNewActions, remote.Requests.Select(r => r.Action));
         }
     }
 

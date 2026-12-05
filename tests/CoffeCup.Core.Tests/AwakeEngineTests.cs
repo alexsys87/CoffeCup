@@ -194,4 +194,67 @@ public sealed class AwakeEngineTests
         var config = new AwakeConfig { Display = { KeepDisplayOn = true, IdleAction = IdleAction.TurnOffMonitor, IdleMinutes = 1 } };
         Assert.False(new AwakeEngine(config).Evaluate(T0, Sample(idle: TimeSpan.FromHours(1))).IdleActionDue);
     }
+
+    [Fact]
+    public void Timer_warning_comes_once_before_the_end()
+    {
+        var engine = new AwakeEngine(new AwakeConfig { Power = { TimerWarningMinutes = 5 } });
+        engine.StartTimer(T0, TimeSpan.FromMinutes(30));
+
+        Assert.False(engine.Evaluate(T0, Sample()).TimerWarningDue);
+        Assert.False(engine.Evaluate(T0.AddMinutes(24), Sample()).TimerWarningDue);
+        Assert.True(engine.Evaluate(T0.AddMinutes(25), Sample()).TimerWarningDue);
+        Assert.False(engine.Evaluate(T0.AddMinutes(26), Sample()).TimerWarningDue);
+        Assert.False(engine.Evaluate(T0.AddMinutes(30), Sample()).TimerWarningDue);
+    }
+
+    [Fact]
+    public void Extending_the_timer_arms_the_warning_again()
+    {
+        var engine = new AwakeEngine(new AwakeConfig { Power = { TimerWarningMinutes = 5 } });
+        engine.StartTimer(T0, TimeSpan.FromMinutes(10));
+        engine.Evaluate(T0, Sample());
+        Assert.True(engine.Evaluate(T0.AddMinutes(6), Sample()).TimerWarningDue);
+
+        engine.ExtendTimer(T0.AddMinutes(6), TimeSpan.FromMinutes(30));
+        Assert.False(engine.Evaluate(T0.AddMinutes(6), Sample()).TimerWarningDue);
+        Assert.True(engine.Evaluate(T0.AddMinutes(36), Sample()).TimerWarningDue);
+    }
+
+    [Fact]
+    public void Short_timer_or_disabled_warning_is_not_announced()
+    {
+        var engine = new AwakeEngine(new AwakeConfig { Power = { TimerWarningMinutes = 5 } });
+        engine.StartTimer(T0, TimeSpan.FromMinutes(3));
+        Assert.False(engine.Evaluate(T0, Sample()).TimerWarningDue);
+        Assert.False(engine.Evaluate(T0.AddMinutes(2), Sample()).TimerWarningDue);
+
+        var off = new AwakeEngine(new AwakeConfig { Power = { TimerWarningMinutes = 0 } });
+        off.StartTimer(T0, TimeSpan.FromMinutes(30));
+        Assert.False(off.Evaluate(T0, Sample()).TimerWarningDue);
+        Assert.False(off.Evaluate(T0.AddMinutes(29), Sample()).TimerWarningDue);
+    }
+
+    [Fact]
+    public void Audio_keeps_awake_after_the_sustain_time_and_lingers()
+    {
+        var config = new AwakeConfig { Triggers = { AudioEnabled = true, SustainSeconds = 10, LingerMinutes = 5 } };
+        var engine = new AwakeEngine(config);
+        MetricsSample Audio(bool playing) => Sample() with { AudioPlaying = playing };
+
+        Assert.False(engine.Evaluate(T0, Audio(true)).KeepSystem);
+        Assert.Equal(new[] { AwakeReason.Audio }, engine.Evaluate(T0.AddSeconds(10), Audio(true)).Reasons);
+        Assert.True(engine.Evaluate(T0.AddMinutes(4), Audio(false)).KeepSystem);
+        Assert.False(engine.Evaluate(T0.AddMinutes(6), Audio(false)).KeepSystem);
+    }
+
+    [Fact]
+    public void Audio_is_ignored_when_disabled_or_unknown()
+    {
+        var engine = new AwakeEngine(new AwakeConfig { Triggers = { SustainSeconds = 0 } });
+        Assert.False(engine.Evaluate(T0, Sample() with { AudioPlaying = true }).KeepSystem);
+
+        var enabled = new AwakeEngine(new AwakeConfig { Triggers = { AudioEnabled = true, SustainSeconds = 0 } });
+        Assert.False(enabled.Evaluate(T0, Sample()).KeepSystem);
+    }
 }

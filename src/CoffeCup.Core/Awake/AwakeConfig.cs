@@ -77,9 +77,15 @@ public sealed class TriggerSettings
     /// <summary>Received + sent traffic of all network adapters, KB/s.</summary>
     public int NetworkKBps { get; set; } = 200;
 
+    /// <summary>Keep awake while sound plays on any output device (music, videos, calls).</summary>
+    public bool AudioEnabled { get; set; }
+
     public bool ProcessesEnabled { get; set; }
 
-    /// <summary>Process names (with or without ".exe"); any of them running keeps the computer awake.</summary>
+    /// <summary>
+    /// Rules, one per entry (see <see cref="ProcessRule"/>): a process name (with or without ".exe"), a name and
+    /// text of its command line, or "title:" and text of a window title. Any match keeps the computer awake.
+    /// </summary>
     public List<string> Processes { get; set; } = [];
 
     /// <summary>A load trigger fires after the value stays above its threshold this long.</summary>
@@ -127,4 +133,7 @@ public sealed class PowerSettings
     public int MinBatteryPercent { get; set; } = 20;
 
     public TimerEndAction TimerEndAction { get; set; } = TimerEndAction.AllowSleep;
+
+    /// <summary>Warn this many minutes before the timer ends (0 = no warning).</summary>
+    public int TimerWarningMinutes { get; set; } = 5;
 }

@@ -6,6 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="App_Title" xml:space="preserve"><value>CoffeCup</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
   <data name="Error_Title" xml:space="preserve"><value>Error</value></data>
   <data name="Nav_Home" xml:space="preserve"><value>Home</value></data>
   <data name="Nav_Settings" xml:space="preserve"><value>Settings</value></data>
@@ -13,6 +14,7 @@
   <data name="Nav_Triggers" xml:space="preserve"><value>Automatic</value></data>
   <data name="Nav_Display" xml:space="preserve"><value>Screen</value></data>
   <data name="Nav_Web" xml:space="preserve"><value>Web interface</value></data>
+  <data name="Nav_History" xml:space="preserve"><value>History</value></data>
   <data name="Home_Header" xml:space="preserve"><value>Coffee break is cancelled</value></data>
   <data name="Home_TurnOn" xml:space="preserve"><value>Keep awake</value></data>
   <data name="Home_TurnOff" xml:space="preserve"><value>Turn off</value></data>
@@ -55,6 +57,7 @@
   <data name="Reason_Gpu" xml:space="preserve"><value>GPU load</value></data>
   <data name="Reason_Network" xml:space="preserve"><value>network traffic</value></data>
   <data name="Reason_Process" xml:space="preserve"><value>process {0}</value></data>
+  <data name="Reason_Audio" xml:space="preserve"><value>sound playing</value></data>
   <data name="PowerBlock_OnBattery" xml:space="preserve"><value>On battery</value></data>
   <data name="PowerBlock_LowBattery" xml:space="preserve"><value>Low battery</value></data>
   <data name="Schedule_Header" xml:space="preserve"><value>Schedule</value></data>
@@ -82,8 +85,21 @@
   <data name="Triggers_GpuHint" xml:space="preserve"><value>Keep awake while the busiest GPU engine is at least {0}% (rendering, video encoding, AI)</value></data>
   <data name="Triggers_Network" xml:space="preserve"><value>Network traffic</value></data>
   <data name="Triggers_NetworkHint" xml:space="preserve"><value>Keep awake while at least {0} KB/s are received or sent (downloads, torrents, backups)</value></data>
+  <data name="Triggers_Audio" xml:space="preserve"><value>Sound is playing</value></data>
+  <data name="Triggers_AudioHint" xml:space="preserve"><value>Keep awake while music, a video or a call is heard on any output device (the volume does not matter). Short notification sounds do not count.</value></data>
+  <data name="Audio_Playing" xml:space="preserve"><value>playing</value></data>
+  <data name="Audio_Silent" xml:space="preserve"><value>silence</value></data>
+  <data name="Audio_Unavailable" xml:space="preserve"><value>no audio devices</value></data>
   <data name="Triggers_Processes" xml:space="preserve"><value>Running programs</value></data>
-  <data name="Triggers_ProcessesHint" xml:space="preserve"><value>Keep awake while any of these processes runs: one name per line, e.g. python or ffmpeg</value></data>
+  <data name="Triggers_ProcessesHint" xml:space="preserve"><value>Keep awake while any of these programs runs: one rule per line</value></data>
+  <data name="Triggers_ProcessesSyntax" xml:space="preserve"><value>ffmpeg — by process name · python train.py — the command line must contain "train.py" · * render.js — any process with this text in its command line · "My App" --x — a name with spaces · title:Rendering — a window whose title contains the text. Case does not matter.</value></data>
+  <data name="Triggers_MatchNow" xml:space="preserve"><value>Matches now: {0}</value></data>
+  <data name="Triggers_MatchNone" xml:space="preserve"><value>No rule matches now</value></data>
+  <data name="Triggers_RunningButton" xml:space="preserve"><value>Running programs…</value></data>
+  <data name="Triggers_RunningTitle" xml:space="preserve"><value>Running programs</value></data>
+  <data name="Triggers_RunningIntro" xml:space="preserve"><value>Processes with their command lines and the titles of open windows. Copy a distinctive part into a rule.</value></data>
+  <data name="Triggers_RunningNoCommandLine" xml:space="preserve"><value>Command line not available (system or administrator processes):</value></data>
+  <data name="Triggers_RunningWindows" xml:space="preserve"><value>Windows:</value></data>
   <data name="Triggers_Timing" xml:space="preserve"><value>Timing</value></data>
   <data name="Triggers_Sustain" xml:space="preserve"><value>Count load after</value></data>
   <data name="Triggers_SustainHint" xml:space="preserve"><value>Load must last this long before it counts (programs are counted at once)</value></data>
@@ -125,7 +141,7 @@
   <data name="Web_Open" xml:space="preserve"><value>Open</value></data>
   <data name="Web_Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="Web_Api" xml:space="preserve"><value>API for scripts</value></data>
-  <data name="Web_ApiHelp" xml:space="preserve"><value>GET /api/status; POST /api/on, /api/off, /api/timer?minutes=N, /api/extend?minutes=N, /api/until?time=HH:MM, /api/monitor-off</value></data>
+  <data name="Web_ApiHelp" xml:space="preserve"><value>GET /api/status; POST /api/on, /api/off, /api/toggle, /api/timer?minutes=N, /api/extend?minutes=N, /api/until?time=HH:MM, /api/monitor-off, /api/black-screen</value></data>
   <data name="Tray_Open" xml:space="preserve"><value>Open CoffeCup</value></data>
   <data name="Tray_TurnOn" xml:space="preserve"><value>Keep awake</value></data>
   <data name="Tray_TurnOff" xml:space="preserve"><value>Turn off</value></data>
@@ -156,6 +172,21 @@
   <data name="TimerEnd_Hibernate_Notice" xml:space="preserve"><value>The timer has ended: the computer hibernates.</value></data>
   <data name="TimerEnd_Shutdown_Notice" xml:space="preserve"><value>The timer has ended: the computer shuts down in 60 seconds. Cancel it in the tray menu.</value></data>
   <data name="TimerEnd_ShutdownComment" xml:space="preserve"><value>CoffeCup: the timer has ended</value></data>
+  <data name="Settings_TimerWarning" xml:space="preserve"><value>Warn before the timer ends</value></data>
+  <data name="Settings_TimerWarningHint" xml:space="preserve"><value>A window above the tray lets you add time or keep the computer awake</value></data>
+  <data name="Warning_Off" xml:space="preserve"><value>Never</value></data>
+  <data name="Warning_Min1" xml:space="preserve"><value>1 minute before</value></data>
+  <data name="Warning_Min2" xml:space="preserve"><value>2 minutes before</value></data>
+  <data name="Warning_Min5" xml:space="preserve"><value>5 minutes before</value></data>
+  <data name="Warning_Min10" xml:space="preserve"><value>10 minutes before</value></data>
+  <data name="Warning_Min15" xml:space="preserve"><value>15 minutes before</value></data>
+  <data name="Warning_Title" xml:space="preserve"><value>The timer ends in {0}</value></data>
+  <data name="Warning_Then_AllowSleep" xml:space="preserve"><value>Then the computer may sleep by the Windows settings.</value></data>
+  <data name="Warning_Then_Sleep" xml:space="preserve"><value>Then the computer goes to sleep.</value></data>
+  <data name="Warning_Then_Hibernate" xml:space="preserve"><value>Then the computer hibernates.</value></data>
+  <data name="Warning_Then_Shutdown" xml:space="preserve"><value>Then the computer shuts down.</value></data>
+  <data name="Warning_PlusHour" xml:space="preserve"><value>+1 hour</value></data>
+  <data name="Warning_Dismiss" xml:space="preserve"><value>Hide</value></data>
   <data name="Settings_OnlyAc" xml:space="preserve"><value>Only on AC power</value></data>
   <data name="Settings_OnlyAcHint" xml:space="preserve"><value>On battery the computer sleeps as usual</value></data>
   <data name="Settings_MinBattery" xml:space="preserve"><value>Stop below battery charge</value></data>
@@ -209,5 +240,63 @@ Close CoffeCup and unpack the archive over the current copy.</value></data>
   <data name="Update_CheckAutomaticallyDescription" xml:space="preserve"><value>At most once a day CoffeCup asks GitHub whether a new release is out. Nothing is downloaded without your consent.</value></data>
   <data name="Update_IncludePrereleases" xml:space="preserve"><value>Offer pre-release versions</value></data>
   <data name="Update_IncludePrereleasesDescription" xml:space="preserve"><value>Also offer releases marked on GitHub as pre-release. They may be less stable.</value></data>
+  <data name="History_Header" xml:space="preserve"><value>History</value></data>
+  <data name="History_Title" xml:space="preserve"><value>Why the computer did not sleep</value></data>
+  <data name="History_Hint" xml:space="preserve"><value>When CoffeCup kept the computer awake and why, and when Windows slept, for the last 7 days.</value></data>
+  <data name="History_Today" xml:space="preserve"><value>Today kept awake: {0}</value></data>
+  <data name="History_Week" xml:space="preserve"><value>Last 7 days: {0}</value></data>
+  <data name="History_DayAwake" xml:space="preserve"><value>kept awake {0}</value></data>
+  <data name="History_Slept" xml:space="preserve"><value>Windows slept</value></data>
+  <data name="History_Empty" xml:space="preserve"><value>Nothing yet: periods appear here when something keeps the computer awake.</value></data>
+  <data name="History_Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="History_ClearTitle" xml:space="preserve"><value>Clear the history?</value></data>
+  <data name="History_ClearMessage" xml:space="preserve"><value>All recorded periods will be deleted.</value></data>
+  <data name="Duration_LessThanMinute" xml:space="preserve"><value>&lt; 1 min</value></data>
+  <data name="Duration_Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Duration_HoursMinutes" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="Diag_Title" xml:space="preserve"><value>Who else keeps the computer awake</value></data>
+  <data name="Diag_Text" xml:space="preserve"><value>Lists the programs, services and drivers that hold a power request right now (powercfg /requests). Windows allows it only to administrators, so it asks for permission.</value></data>
+  <data name="Diag_Check" xml:space="preserve"><value>Check</value></data>
+  <data name="Diag_Cancelled" xml:space="preserve"><value>Cancelled: administrator permission was not given.</value></data>
+  <data name="Diag_Failed" xml:space="preserve"><value>Could not run powercfg.</value></data>
+  <data name="Diag_NoRequests" xml:space="preserve"><value>Nothing holds a power request: the computer may sleep by the Windows settings.</value></data>
+  <data name="Diag_OnlyOwn" xml:space="preserve"><value>Only CoffeCup itself keeps the computer awake.</value></data>
+  <data name="Diag_Found" xml:space="preserve"><value>Other programs, services or drivers holding a request: {0}</value></data>
+  <data name="Diag_ShowOutput" xml:space="preserve"><value>Full output</value></data>
+  <data name="Diag_OutputIntro" xml:space="preserve"><value>Output of powercfg /requests as Windows returned it.</value></data>
+  <data name="Diag_Category_DISPLAY" xml:space="preserve"><value>keeps the screen on</value></data>
+  <data name="Diag_Category_SYSTEM" xml:space="preserve"><value>prevents sleep</value></data>
+  <data name="Diag_Category_AWAYMODE" xml:space="preserve"><value>away mode</value></data>
+  <data name="Diag_Category_EXECUTION" xml:space="preserve"><value>keeps running</value></data>
+  <data name="Diag_Category_PERFBOOST" xml:space="preserve"><value>performance boost</value></data>
+  <data name="Diag_Category_ACTIVELOCKSCREEN" xml:space="preserve"><value>active lock screen</value></data>
+  <data name="Settings_Hotkeys" xml:space="preserve"><value>Hotkeys</value></data>
+  <data name="Hotkey_Enable" xml:space="preserve"><value>Global hotkeys</value></data>
+  <data name="Hotkey_EnableHint" xml:space="preserve"><value>Work in any program. Click a field and press a combination; Backspace clears it.</value></data>
+  <data name="Hotkey_Toggle" xml:space="preserve"><value>Keep awake on / off</value></data>
+  <data name="Hotkey_Extend" xml:space="preserve"><value>+30 minutes to the timer</value></data>
+  <data name="Hotkey_MonitorOff" xml:space="preserve"><value>Turn off the monitor</value></data>
+  <data name="Hotkey_BlackScreen" xml:space="preserve"><value>Black screen</value></data>
+  <data name="Hotkey_None" xml:space="preserve"><value>not assigned</value></data>
+  <data name="Hotkey_Busy" xml:space="preserve"><value>Taken by Windows or another program: choose another combination</value></data>
+  <data name="Hotkey_Invalid" xml:space="preserve"><value>Needs Ctrl, Alt or Win (or a key F13–F24)</value></data>
+  <data name="Hotkey_Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Hotkey_Defaults" xml:space="preserve"><value>Restore default hotkeys</value></data>
+  <data name="Hotkey_TurnedOn" xml:space="preserve"><value>Keep awake: on</value></data>
+  <data name="Hotkey_TurnedOff" xml:space="preserve"><value>Keep awake: off</value></data>
+  <data name="Cli_BadArguments" xml:space="preserve"><value>Cannot understand the command line:</value></data>
+  <data name="Cli_Usage" xml:space="preserve"><value>Commands for CoffeCup (a running copy executes them; otherwise CoffeCup starts in the tray):
+
+--on — keep awake
+--off — turn off
+--toggle — on / off
+--timer 90 — timer in minutes, or 2h, 1h30m
+--extend 30 — add to the timer
+--until 07:30 — timer until a time of day
+--monitor-off — turn off the monitor
+--black-screen — black screen
+--show — open the window
+
+Exit code: 0 — done, 1 — bad arguments, 2 — CoffeCup did not answer, 3 — the command was rejected.</value></data>
   <data name="Settings_AboutText" xml:space="preserve"><value>Keeps the computer awake: by hand, by timer, by schedule or while it is busy. Protects OLED screens from a static picture.</value></data>
 </root>

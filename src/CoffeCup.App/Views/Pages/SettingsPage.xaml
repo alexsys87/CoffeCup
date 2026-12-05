@@ -4,8 +4,14 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:loc="clr-namespace:CoffeCup.App.Localization"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:views="clr-namespace:CoffeCup.App.Views"
     Foreground="{DynamicResource TextFillColorPrimaryBrush}"
     ScrollViewer.CanContentScroll="False">
+
+    <Page.Resources>
+        <!-- A TextBox subclass does not pick up the implicit TextBox style by itself. -->
+        <Style BasedOn="{StaticResource {x:Type TextBox}}" TargetType="views:HotkeyBox" />
+    </Page.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="32,16,32,32" MaxWidth="900">
@@ -82,6 +88,15 @@
                 </ui:CardControl.Header>
                 <ComboBox MinWidth="220" DisplayMemberPath="Text" ItemsSource="{Binding TimerEndActions}" SelectedItem="{Binding SelectedTimerEndAction}" />
             </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon AlertOn24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_TimerWarning}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_TimerWarningHint}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ComboBox MinWidth="220" DisplayMemberPath="Text" ItemsSource="{Binding TimerWarnings}" SelectedItem="{Binding SelectedTimerWarning}" />
+            </ui:CardControl>
             <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon PlugConnected24}">
                 <ui:CardControl.Header>
                     <StackPanel>
@@ -103,6 +118,53 @@
                     <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" Text="%" />
                 </StackPanel>
             </ui:CardControl>
+
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings_Hotkeys}" />
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon Keyboard24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Hotkey_Enable}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Hotkey_EnableHint}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding HotkeysEnabled}" />
+            </ui:CardControl>
+            <ItemsControl IsEnabled="{Binding HotkeysEnabled}" ItemsSource="{Binding Hotkeys}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <ui:CardControl Margin="0,0,0,4">
+                            <ui:CardControl.Header>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Title}" />
+                                    <TextBlock
+                                        Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                                        Style="{StaticResource SecondaryText}"
+                                        Text="{Binding Problem}"
+                                        Visibility="{Binding Problem, Converter={StaticResource NullToVisibility}}" />
+                                </StackPanel>
+                            </ui:CardControl.Header>
+                            <StackPanel Orientation="Horizontal">
+                                <views:HotkeyBox
+                                    Width="220"
+                                    EmptyText="{loc:Tr Hotkey_None}"
+                                    Hotkey="{Binding Text}"
+                                    IsRecording="{Binding IsRecording}" />
+                                <ui:Button
+                                    Margin="6,0,0,0"
+                                    VerticalAlignment="Stretch"
+                                    Command="{Binding ClearCommand}"
+                                    Icon="{ui:SymbolIcon Dismiss24}"
+                                    ToolTip="{loc:Tr Hotkey_Clear}" />
+                            </StackPanel>
+                        </ui:CardControl>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ui:Button
+                Margin="0,4,0,20"
+                Command="{Binding RestoreDefaultHotkeysCommand}"
+                Content="{loc:Tr Hotkey_Defaults}"
+                Icon="{ui:SymbolIcon ArrowReset24}" />
 
             <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Update_Section}" />
             <ui:Card Margin="0,0,0,4">

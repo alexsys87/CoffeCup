@@ -33,7 +33,7 @@ public sealed record RemoteStatus(
     string Machine);
 
 /// <summary>A command from the web page or a script.</summary>
-/// <param name="Action">on, off, timer, extend, until, monitor-off</param>
+/// <param name="Action">on, off, toggle, timer, extend, until, monitor-off, black-screen; "show" from the command line only.</param>
 public sealed record RemoteRequest(string Action, int? Minutes = null, TimeSpan? Until = null);
 
 /// <summary>The application side of the web interface. Implementations marshal to their own thread.</summary>
@@ -58,7 +58,8 @@ public sealed class WebServerOptions
 /// <summary>
 /// Embedded Kestrel server: a single-page UI at <c>/</c> and a small JSON API for scripts:
 /// <c>GET /api/status</c>, <c>POST /api/on</c>, <c>/api/off</c>, <c>/api/timer?minutes=N</c>,
-/// <c>/api/extend?minutes=N</c>, <c>/api/until?time=HH:mm</c>, <c>/api/monitor-off</c>.
+/// <c>/api/extend?minutes=N</c>, <c>/api/until?time=HH:mm</c>, <c>/api/toggle</c>, <c>/api/monitor-off</c>,
+/// <c>/api/black-screen</c>.
 /// </summary>
 public sealed class WebServer : IAsyncDisposable
 {
@@ -224,7 +225,9 @@ public sealed class WebServer : IAsyncDisposable
         {
             case "on":
             case "off":
+            case "toggle":
             case "monitor-off":
+            case "black-screen":
                 return new RemoteRequest(action);
             case "timer":
             case "extend":

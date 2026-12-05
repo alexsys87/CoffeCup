@@ -58,6 +58,20 @@
                 </StackPanel>
             </ui:CardControl>
 
+            <!-- Audio -->
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon Speaker224}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Triggers_Audio}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Triggers_AudioHint}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Margin="0,0,12,0" VerticalAlignment="Center" Style="{StaticResource SecondaryText}" Text="{Binding Awake.AudioText}" />
+                    <ui:ToggleSwitch IsChecked="{Binding AudioEnabled}" />
+                </StackPanel>
+            </ui:CardControl>
+
             <!-- Processes -->
             <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon AppGeneric24}">
                 <ui:CardControl.Header>
@@ -69,14 +83,33 @@
                 <ui:ToggleSwitch IsChecked="{Binding ProcessesEnabled}" />
             </ui:CardControl>
             <ui:Card Margin="0,0,0,20">
-                <ui:TextBox
-                    MinHeight="80"
-                    AcceptsReturn="True"
-                    IsEnabled="{Binding ProcessesEnabled}"
-                    PlaceholderText="python&#x0a;ffmpeg&#x0a;qbittorrent"
-                    Text="{Binding ProcessesText, UpdateSourceTrigger=LostFocus}"
-                    TextWrapping="Wrap"
-                    VerticalScrollBarVisibility="Auto" />
+                <StackPanel>
+                    <ui:TextBox
+                        MinHeight="80"
+                        AcceptsReturn="True"
+                        IsEnabled="{Binding ProcessesEnabled}"
+                        PlaceholderText="ffmpeg&#x0a;python train.py&#x0a;* render.js&#x0a;title:Rendering"
+                        Text="{Binding ProcessesText, UpdateSourceTrigger=LostFocus}"
+                        TextWrapping="Wrap"
+                        VerticalScrollBarVisibility="Auto" />
+                    <TextBlock Margin="0,8,0,0" Style="{StaticResource SecondaryText}" Text="{loc:Tr Triggers_ProcessesSyntax}" />
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock
+                            Grid.Column="0"
+                            VerticalAlignment="Center"
+                            Style="{StaticResource SecondaryText}"
+                            Text="{Binding Awake.ProcessMatchText}" />
+                        <ui:Button
+                            Grid.Column="1"
+                            Command="{Binding ShowRunningProgramsCommand}"
+                            Content="{loc:Tr Triggers_RunningButton}"
+                            Icon="{ui:SymbolIcon AppsList24}" />
+                    </Grid>
+                </StackPanel>
             </ui:Card>
 
             <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Triggers_Timing}" />

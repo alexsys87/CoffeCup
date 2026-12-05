@@ -26,4 +26,32 @@ public sealed class DialogService
         var result = await _contentDialogs.ShowAsync(dialog, CancellationToken.None);
         return result == ContentDialogResult.Primary;
     }
+
+    /// <summary>Long read-only text (lists, command output) that the user can select and copy.</summary>
+    public Task ShowTextAsync(string title, string intro, string text)
+    {
+        var panel = new System.Windows.Controls.StackPanel { Width = 640 };
+        panel.Children.Add(new System.Windows.Controls.TextBlock { Text = intro, TextWrapping = System.Windows.TextWrapping.Wrap, Margin = new System.Windows.Thickness(0, 0, 0, 8) });
+        panel.Children.Add(new System.Windows.Controls.TextBox
+        {
+            Text = text,
+            IsReadOnly = true,
+            Height = 360,
+            FontFamily = new System.Windows.Media.FontFamily("Cascadia Mono, Consolas"),
+            FontSize = 12,
+            TextWrapping = System.Windows.TextWrapping.NoWrap,
+            HorizontalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Auto,
+            VerticalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Auto,
+        });
+        var dialog = new ContentDialog
+        {
+            Title = title,
+            Content = panel,
+            CloseButtonText = Loc.Get("Close"),
+            DefaultButton = ContentDialogButton.Close,
+            DialogMaxWidth = 720,
+        };
+
+        return _contentDialogs.ShowAsync(dialog, CancellationToken.None);
+    }
 }

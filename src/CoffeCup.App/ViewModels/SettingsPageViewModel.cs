@@ -23,11 +23,23 @@ public sealed partial class SettingsPageViewModel : LocalizedViewModel
     private LocalizedOption<LanguageMode> _selectedLanguage;
 
     private readonly AwakeService _awake;
+    private readonly HotkeyService _hotkeys;
 
-    public SettingsPageViewModel(SettingsService settings, AppearanceService appearance, DialogService dialogs, UpdateService updates, AwakeService awake)
+    public SettingsPageViewModel(SettingsService settings, AppearanceService appearance, DialogService dialogs, UpdateService updates, AwakeService awake, HotkeyService hotkeys)
     {
         _awake = awake;
+        _hotkeys = hotkeys;
         TimerEndActions = Enum.GetValues<TimerEndAction>().Select(a => new LocalizedOption<TimerEndAction>(a, $"TimerEnd_{a}")).ToList();
+        TimerWarnings =
+        [
+            new LocalizedOption<int>(0, "Warning_Off"),
+            new LocalizedOption<int>(1, "Warning_Min1"),
+            new LocalizedOption<int>(2, "Warning_Min2"),
+            new LocalizedOption<int>(5, "Warning_Min5"),
+            new LocalizedOption<int>(10, "Warning_Min10"),
+            new LocalizedOption<int>(15, "Warning_Min15"),
+        ];
+        Hotkeys = Enum.GetValues<HotkeyAction>().Select(a => new HotkeyRowViewModel(a, settings, hotkeys)).ToList();
         _settings = settings;
         _appearance = appearance;
         _dialogs = dialogs;
@@ -88,6 +100,54 @@ public sealed partial class SettingsPageViewModel : LocalizedViewModel
                 OnPropertyChanged();
             }
         }
+    }
+
+    public IReadOnlyList<LocalizedOption<int>> TimerWarnings { get; }
+
+    public LocalizedOption<int> SelectedTimerWarning
+    {
+        get
+        {
+            var minutes = _awake.Config.Power.TimerWarningMinutes;
+            return TimerWarnings.FirstOrDefault(w => w.Value == minutes) ?? TimerWarnings.MinBy(w => Math.Abs(w.Value - minutes))!;
+        }
+
+        set
+        {
+            if (value != null)
+            {
+                _awake.Config.Power.TimerWarningMinutes = value.Value;
+                _awake.ConfigChanged();
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public IReadOnlyList<HotkeyRowViewModel> Hotkeys { get; }
+
+    public bool HotkeysEnabled
+    {
+        get => _settings.Settings.Hotkeys.Enabled;
+        set
+        {
+            _settings.Settings.Hotkeys.Enabled = value;
+            _settings.Save();
+            _hotkeys.Apply();
+            OnPropertyChanged();
+        }
+    }
+
+    [RelayCommand]
+    private void RestoreDefaultHotkeys()
+    {
+        var defaults = new HotkeySettings();
+        foreach (var action in Enum.GetValues<HotkeyAction>())
+        {
+            _settings.Settings.Hotkeys.Set(action, defaults.Get(action));
+        }
+
+        _settings.Save();
+        _hotkeys.Apply();
     }
 
     public bool OnlyOnAcPower

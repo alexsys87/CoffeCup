@@ -1,0 +1,116 @@
+<Page
+    x:Class="CoffeCup.App.Views.Pages.HistoryPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="clr-namespace:CoffeCup.App.Localization"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+    ScrollViewer.CanContentScroll="False">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,16,32,32" MaxWidth="900">
+            <TextBlock Margin="0,0,0,20" FontSize="26" FontWeight="SemiBold" Text="{loc:Tr History_Header}" />
+
+            <!-- Other programs -->
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Diag_Title}" />
+            <ui:Card Margin="0,0,0,20">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Margin="0,0,16,0" Style="{StaticResource SecondaryText}" Text="{loc:Tr Diag_Text}" />
+                        <ui:Button
+                            Grid.Column="1"
+                            VerticalAlignment="Top"
+                            Appearance="Primary"
+                            Command="{Binding CheckRequestsCommand}"
+                            Content="{loc:Tr Diag_Check}"
+                            Icon="{ui:SymbolIcon ShieldTask24}" />
+                    </Grid>
+                    <ProgressBar Margin="0,10,0,0" IsIndeterminate="True" Visibility="{Binding IsChecking, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock
+                        Margin="0,10,0,0"
+                        FontWeight="SemiBold"
+                        Text="{Binding CheckStatus}"
+                        TextWrapping="Wrap"
+                        Visibility="{Binding CheckStatus, Converter={StaticResource NullToVisibility}}" />
+                    <ItemsControl Margin="0,6,0,0" ItemsSource="{Binding Requests}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="0,6,0,0" Padding="0,6,0,0" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
+                                    <StackPanel ToolTip="{Binding Path}">
+                                        <TextBlock>
+                                            <Run FontWeight="SemiBold" Text="{Binding Name, Mode=OneWay}" />
+                                            <Run Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding Category, Mode=OneWay, StringFormat={}  · {0}}" />
+                                        </TextBlock>
+                                        <TextBlock Style="{StaticResource SecondaryText}" Text="{Binding Reason}" Visibility="{Binding Reason, Converter={StaticResource NullToVisibility}}" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ui:Button
+                        Margin="0,10,0,0"
+                        Command="{Binding ShowOutputCommand}"
+                        Content="{loc:Tr Diag_ShowOutput}"
+                        Icon="{ui:SymbolIcon DocumentText24}"
+                        Visibility="{Binding HasOutput, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+            </ui:Card>
+
+            <!-- History -->
+            <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr History_Title}" />
+                    <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr History_Hint}" />
+                    <TextBlock Margin="0,6,0,0" Text="{Binding TodayText}" />
+                    <TextBlock Style="{StaticResource SecondaryText}" Text="{Binding WeekText}" />
+                </StackPanel>
+                <ui:Button
+                    Grid.Column="1"
+                    VerticalAlignment="Bottom"
+                    Command="{Binding ClearCommand}"
+                    Content="{loc:Tr History_Clear}"
+                    Icon="{ui:SymbolIcon Delete24}" />
+            </Grid>
+            <ui:Card Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr History_Empty}" />
+            </ui:Card>
+            <ItemsControl ItemsSource="{Binding Days}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="0,8,0,8">
+                            <TextBlock Margin="0,0,0,6" FontWeight="SemiBold" Text="{Binding Header}" />
+                            <ui:Card Padding="16,8">
+                                <ItemsControl ItemsSource="{Binding Items}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,4">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="150" />
+                                                    <ColumnDefinition Width="110" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <ui:SymbolIcon Grid.Column="0" Margin="0,0,12,0" FontSize="18" Symbol="{Binding Icon}" />
+                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding TimeText}" />
+                                                <TextBlock Grid.Column="2" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding DurationText}" />
+                                                <TextBlock Grid.Column="3" VerticalAlignment="Center" Text="{Binding Text}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ui:Card>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
