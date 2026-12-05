@@ -234,4 +234,27 @@ public sealed class AwakeEngineTests
         Assert.False(off.Evaluate(T0, Sample()).TimerWarningDue);
         Assert.False(off.Evaluate(T0.AddMinutes(29), Sample()).TimerWarningDue);
     }
+
+    [Fact]
+    public void Audio_keeps_awake_after_the_sustain_time_and_lingers()
+    {
+        var config = new AwakeConfig { Triggers = { AudioEnabled = true, SustainSeconds = 10, LingerMinutes = 5 } };
+        var engine = new AwakeEngine(config);
+        MetricsSample Audio(bool playing) => Sample() with { AudioPlaying = playing };
+
+        Assert.False(engine.Evaluate(T0, Audio(true)).KeepSystem);
+        Assert.Equal(new[] { AwakeReason.Audio }, engine.Evaluate(T0.AddSeconds(10), Audio(true)).Reasons);
+        Assert.True(engine.Evaluate(T0.AddMinutes(4), Audio(false)).KeepSystem);
+        Assert.False(engine.Evaluate(T0.AddMinutes(6), Audio(false)).KeepSystem);
+    }
+
+    [Fact]
+    public void Audio_is_ignored_when_disabled_or_unknown()
+    {
+        var engine = new AwakeEngine(new AwakeConfig { Triggers = { SustainSeconds = 0 } });
+        Assert.False(engine.Evaluate(T0, Sample() with { AudioPlaying = true }).KeepSystem);
+
+        var enabled = new AwakeEngine(new AwakeConfig { Triggers = { AudioEnabled = true, SustainSeconds = 0 } });
+        Assert.False(enabled.Evaluate(T0, Sample()).KeepSystem);
+    }
 }

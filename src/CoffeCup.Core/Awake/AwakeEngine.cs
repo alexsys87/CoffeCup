@@ -21,6 +21,7 @@ public enum AwakeReason
     Gpu,
     Network,
     Process,
+    Audio,
 }
 
 public enum PowerBlock
@@ -38,6 +39,7 @@ public enum PowerBlock
 /// <param name="IdleTime">Time since the last keyboard or mouse input.</param>
 /// <param name="ProcessDetails">Processes with their command lines, read only for names that a command-line rule needs.</param>
 /// <param name="WindowTitles">Titles of visible windows, read only when a "title:" rule exists.</param>
+/// <param name="AudioPlaying">Sound was heard on an output device a moment ago; null when not measured.</param>
 public sealed record MetricsSample(
     double? CpuPercent,
     double? GpuPercent,
@@ -47,7 +49,8 @@ public sealed record MetricsSample(
     bool OnBattery = false,
     int? BatteryPercent = null,
     IReadOnlyCollection<ProcessDetail>? ProcessDetails = null,
-    IReadOnlyCollection<string>? WindowTitles = null)
+    IReadOnlyCollection<string>? WindowTitles = null,
+    bool? AudioPlaying = null)
 {
     public static MetricsSample Empty { get; } = new(null, null, null, [], TimeSpan.Zero);
 }
@@ -90,6 +93,7 @@ public sealed class AwakeEngine
     private readonly TriggerState _gpu = new();
     private readonly TriggerState _network = new();
     private readonly TriggerState _process = new();
+    private readonly TriggerState _audio = new();
     private TimeSpan _lastIdle;
     private bool _idleActionDone;
     private bool _timerExpiredPending;
@@ -207,6 +211,12 @@ public sealed class AwakeEngine
         if (_network.Update(t.NetworkEnabled, sample.NetworkBytesPerSecond >= t.NetworkKBps * 1024.0, false, now, sustain, linger))
         {
             reasons.Add(AwakeReason.Network);
+        }
+
+        // Like a load: a short notification sound does not count, a pause between tracks does not end it.
+        if (_audio.Update(t.AudioEnabled, sample.AudioPlaying == true, false, now, sustain, linger))
+        {
+            reasons.Add(AwakeReason.Audio);
         }
 
         var running = t.ProcessesEnabled ? ProcessRule.FindMatch(ParseRules(t.Processes), sample) : null;

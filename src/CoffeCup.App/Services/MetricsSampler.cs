@@ -11,6 +11,7 @@ public sealed class MetricsSampler : IDisposable
     private readonly CpuMeter _cpu = new();
     private readonly Lazy<GpuMeter> _gpu = new(() => new GpuMeter());
     private readonly NetworkMeter _network = new();
+    private readonly AudioMeter _audio = new();
     private IReadOnlyCollection<string> _processes = [];
     private IReadOnlyCollection<ProcessDetail>? _details;
     private IReadOnlyCollection<string>? _titles;
@@ -19,7 +20,8 @@ public sealed class MetricsSampler : IDisposable
     public bool GpuAvailable => _gpu.IsValueCreated && _gpu.Value.IsAvailable;
 
     /// <param name="rules">Rules of the "running programs" trigger; empty when the trigger is off.</param>
-    public MetricsSample Sample(IReadOnlyList<ProcessRule> rules)
+    /// <param name="wantAudio">The "sound is playing" trigger is on: listen to the output devices.</param>
+    public MetricsSample Sample(IReadOnlyList<ProcessRule> rules, bool wantAudio)
     {
         var now = DateTime.UtcNow;
         if (rules.Count > 0 && now - _processesAt >= ProcessInterval)
@@ -40,7 +42,7 @@ public sealed class MetricsSampler : IDisposable
         var onBattery = power.ACLineStatus == 0;
         int? charge = power.BatteryLifePercent is <= 100 ? power.BatteryLifePercent : null;
 
-        return new MetricsSample(_cpu.Sample(), _gpu.Value.Sample(), _network.Sample(), _processes, IdleTime(), onBattery, charge, _details, _titles);
+        return new MetricsSample(_cpu.Sample(), _gpu.Value.Sample(), _network.Sample(), _processes, IdleTime(), onBattery, charge, _details, _titles, _audio.Sample(wantAudio));
     }
 
     /// <summary>Command lines only of the processes the rules name (of all for a "*" rule).</summary>
@@ -73,6 +75,7 @@ public sealed class MetricsSampler : IDisposable
 
     public void Dispose()
     {
+        _audio.Dispose();
         if (_gpu.IsValueCreated)
         {
             _gpu.Value.Dispose();

@@ -82,12 +82,12 @@ const T = {
         extend: "+30 min", until: "Until", monitor: "Turn off the monitor", left: "Timer: {0} left (until {1})",
         pin: "Enter the PIN set in CoffeCup", net: "KB/s", none: "Sleep is allowed",
         blocked: { onBattery: "Paused: on battery", lowBattery: "Paused: low battery" },
-        r: { manual: "turned on", timer: "timer", schedule: "schedule", cpu: "CPU load", gpu: "GPU load", network: "network traffic", process: "process {0}" } },
+        r: { manual: "turned on", timer: "timer", schedule: "schedule", cpu: "CPU load", gpu: "GPU load", network: "network traffic", process: "process {0}", audio: "sound playing" } },
   ru: { awake: "Компьютер не уснёт", sleepy: "Компьютер может уснуть", turnOn: "Не давать спать", turnOff: "Выключить",
         extend: "+30 мин", until: "До", monitor: "Выключить монитор", left: "Таймер: осталось {0} (до {1})",
         pin: "Введите PIN, заданный в CoffeCup", net: "КБ/с", none: "Сон разрешён",
         blocked: { onBattery: "Пауза: работа от батареи", lowBattery: "Пауза: низкий заряд батареи" },
-        r: { manual: "включено вручную", timer: "таймер", schedule: "расписание", cpu: "загрузка ЦП", gpu: "загрузка видеокарты", network: "сетевой трафик", process: "процесс {0}" } }
+        r: { manual: "включено вручную", timer: "таймер", schedule: "расписание", cpu: "загрузка ЦП", gpu: "загрузка видеокарты", network: "сетевой трафик", process: "процесс {0}", audio: "играет звук" } }
 };
 let lang = (navigator.language || "en").startsWith("ru") ? "ru" : "en";
 let status = null;

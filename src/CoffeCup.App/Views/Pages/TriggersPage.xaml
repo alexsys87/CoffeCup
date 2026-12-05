@@ -58,6 +58,20 @@
                 </StackPanel>
             </ui:CardControl>
 
+            <!-- Audio -->
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon Speaker224}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Triggers_Audio}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Triggers_AudioHint}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Margin="0,0,12,0" VerticalAlignment="Center" Style="{StaticResource SecondaryText}" Text="{Binding Awake.AudioText}" />
+                    <ui:ToggleSwitch IsChecked="{Binding AudioEnabled}" />
+                </StackPanel>
+            </ui:CardControl>
+
             <!-- Processes -->
             <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon AppGeneric24}">
                 <ui:CardControl.Header>

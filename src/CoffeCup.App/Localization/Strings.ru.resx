@@ -57,6 +57,7 @@
   <data name="Reason_Gpu" xml:space="preserve"><value>загрузка видеокарты</value></data>
   <data name="Reason_Network" xml:space="preserve"><value>сетевой трафик</value></data>
   <data name="Reason_Process" xml:space="preserve"><value>процесс {0}</value></data>
+  <data name="Reason_Audio" xml:space="preserve"><value>играет звук</value></data>
   <data name="PowerBlock_OnBattery" xml:space="preserve"><value>Работа от батареи</value></data>
   <data name="PowerBlock_LowBattery" xml:space="preserve"><value>Низкий заряд батареи</value></data>
   <data name="Schedule_Header" xml:space="preserve"><value>Расписание</value></data>
@@ -84,6 +85,11 @@
   <data name="Triggers_GpuHint" xml:space="preserve"><value>Не давать спать, пока самый загруженный блок видеокарты не ниже {0}% (рендер, кодирование видео, нейросети)</value></data>
   <data name="Triggers_Network" xml:space="preserve"><value>Сетевой трафик</value></data>
   <data name="Triggers_NetworkHint" xml:space="preserve"><value>Не давать спать, пока принимается или передаётся не меньше {0} КБ/с (загрузки, торренты, резервные копии)</value></data>
+  <data name="Triggers_Audio" xml:space="preserve"><value>Играет звук</value></data>
+  <data name="Triggers_AudioHint" xml:space="preserve"><value>Не давать спать, пока на любом устройстве вывода звучит музыка, видео или звонок (громкость не важна). Короткие звуки уведомлений не считаются.</value></data>
+  <data name="Audio_Playing" xml:space="preserve"><value>звучит</value></data>
+  <data name="Audio_Silent" xml:space="preserve"><value>тишина</value></data>
+  <data name="Audio_Unavailable" xml:space="preserve"><value>нет звуковых устройств</value></data>
   <data name="Triggers_Processes" xml:space="preserve"><value>Запущенные программы</value></data>
   <data name="Triggers_ProcessesHint" xml:space="preserve"><value>Не давать спать, пока работает любая из этих программ: по одному правилу в строке</value></data>
   <data name="Triggers_ProcessesSyntax" xml:space="preserve"><value>ffmpeg — по имени процесса · python train.py — в командной строке должно быть «train.py» · * render.js — любой процесс с этим текстом в командной строке · "My App" --x — имя с пробелами · title:Rendering — окно, в заголовке которого есть этот текст. Регистр не важен.</value></data>

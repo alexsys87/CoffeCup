@@ -57,6 +57,7 @@
   <data name="Reason_Gpu" xml:space="preserve"><value>GPU load</value></data>
   <data name="Reason_Network" xml:space="preserve"><value>network traffic</value></data>
   <data name="Reason_Process" xml:space="preserve"><value>process {0}</value></data>
+  <data name="Reason_Audio" xml:space="preserve"><value>sound playing</value></data>
   <data name="PowerBlock_OnBattery" xml:space="preserve"><value>On battery</value></data>
   <data name="PowerBlock_LowBattery" xml:space="preserve"><value>Low battery</value></data>
   <data name="Schedule_Header" xml:space="preserve"><value>Schedule</value></data>
@@ -84,6 +85,11 @@
   <data name="Triggers_GpuHint" xml:space="preserve"><value>Keep awake while the busiest GPU engine is at least {0}% (rendering, video encoding, AI)</value></data>
   <data name="Triggers_Network" xml:space="preserve"><value>Network traffic</value></data>
   <data name="Triggers_NetworkHint" xml:space="preserve"><value>Keep awake while at least {0} KB/s are received or sent (downloads, torrents, backups)</value></data>
+  <data name="Triggers_Audio" xml:space="preserve"><value>Sound is playing</value></data>
+  <data name="Triggers_AudioHint" xml:space="preserve"><value>Keep awake while music, a video or a call is heard on any output device (the volume does not matter). Short notification sounds do not count.</value></data>
+  <data name="Audio_Playing" xml:space="preserve"><value>playing</value></data>
+  <data name="Audio_Silent" xml:space="preserve"><value>silence</value></data>
+  <data name="Audio_Unavailable" xml:space="preserve"><value>no audio devices</value></data>
   <data name="Triggers_Processes" xml:space="preserve"><value>Running programs</value></data>
   <data name="Triggers_ProcessesHint" xml:space="preserve"><value>Keep awake while any of these programs runs: one rule per line</value></data>
   <data name="Triggers_ProcessesSyntax" xml:space="preserve"><value>ffmpeg — by process name · python train.py — the command line must contain "train.py" · * render.js — any process with this text in its command line · "My App" --x — a name with spaces · title:Rendering — a window whose title contains the text. Case does not matter.</value></data>

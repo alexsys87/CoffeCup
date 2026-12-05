@@ -35,6 +35,8 @@ public sealed partial class TriggersPageViewModel : LocalizedViewModel
 
     public int NetworkKBps { get => T.NetworkKBps; set => Set(() => T.NetworkKBps = Math.Clamp(value, 1, 10_000_000)); }
 
+    public bool AudioEnabled { get => T.AudioEnabled; set => Set(() => T.AudioEnabled = value); }
+
     public bool ProcessesEnabled { get => T.ProcessesEnabled; set => Set(() => T.ProcessesEnabled = value); }
 
     /// <summary>One rule per line (see <see cref="ProcessRule"/>); plain names may also be separated by commas.</summary>

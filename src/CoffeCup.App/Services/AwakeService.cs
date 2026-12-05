@@ -93,6 +93,13 @@ public sealed class AwakeService : LocalizedViewModel, IAwakeRemote, IDisposable
             ? Loc.Format("Triggers_MatchNow", match)
             : Loc.Get("Triggers_MatchNone");
 
+    public string AudioText => LastSample.AudioPlaying switch
+    {
+        true => Loc.Get("Audio_Playing"),
+        false => Loc.Get("Audio_Silent"),
+        null => Config.Triggers.AudioEnabled ? Loc.Get("Audio_Unavailable") : string.Empty,
+    };
+
     public string CpuText => Percent(LastSample.CpuPercent);
 
     public string GpuText => Percent(LastSample.GpuPercent);
@@ -271,7 +278,7 @@ public sealed class AwakeService : LocalizedViewModel, IAwakeRemote, IDisposable
                 try
                 {
                     var triggers = Config.Triggers;
-                    sample = _sampler.Sample(triggers.ProcessesEnabled ? AwakeEngine.ParseRules(triggers.Processes) : []);
+                    sample = _sampler.Sample(triggers.ProcessesEnabled ? AwakeEngine.ParseRules(triggers.Processes) : [], triggers.AudioEnabled);
                 }
                 catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or UnauthorizedAccessException)
                 {

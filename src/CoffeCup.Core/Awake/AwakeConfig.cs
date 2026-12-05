@@ -77,6 +77,9 @@ public sealed class TriggerSettings
     /// <summary>Received + sent traffic of all network adapters, KB/s.</summary>
     public int NetworkKBps { get; set; } = 200;
 
+    /// <summary>Keep awake while sound plays on any output device (music, videos, calls).</summary>
+    public bool AudioEnabled { get; set; }
+
     public bool ProcessesEnabled { get; set; }
 
     /// <summary>

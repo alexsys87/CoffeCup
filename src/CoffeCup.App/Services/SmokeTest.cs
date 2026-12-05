@@ -99,6 +99,13 @@ public static class SmokeTest
 
             Expect(awake.Decision.Reasons.Contains(AwakeReason.Process), "command-line rule matched");
             Step("process rules: " + awake.Decision.Process);
+
+            // A runner may have no audio device: the meter must answer without failing; the value is logged.
+            triggers.AudioEnabled = true;
+            awake.ConfigChanged();
+            await Task.Delay(TimeSpan.FromSeconds(3));
+            Step($"audio: {awake.LastSample.AudioPlaying?.ToString() ?? "unavailable"}");
+            triggers.AudioEnabled = false;
             triggers.ProcessesEnabled = enabled;
             triggers.Processes = rules;
             awake.ConfigChanged();
