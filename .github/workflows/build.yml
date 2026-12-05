@@ -96,6 +96,15 @@ jobs:
           if ($timer.mode -ne 'timer' -or $timer.timerRemainingSeconds -lt 5300) { throw "Timer not set: $($timer | ConvertTo-Json -Compress)" }
           $off = Invoke-RestMethod -Method Post http://localhost:8765/api/off
           if ($off.awake) { throw 'Still awake after /api/off' }
+          # Command line: a second launch hands the command to the running copy and exits with its result.
+          $cli = Start-Process publish/standalone/CoffeCup.exe -ArgumentList '--timer', '45' -PassThru -Wait
+          if ($cli.ExitCode -ne 0) { throw "--timer 45 exited with code $($cli.ExitCode)" }
+          $status = Invoke-RestMethod http://localhost:8765/api/status
+          if ($status.mode -ne 'timer' -or $status.timerRemainingSeconds -lt 2600) { throw "Timer not set from the command line: $($status | ConvertTo-Json -Compress)" }
+          $cli = Start-Process publish/standalone/CoffeCup.exe -ArgumentList '--off' -PassThru -Wait
+          if ($cli.ExitCode -ne 0) { throw "--off exited with code $($cli.ExitCode)" }
+          $status = Invoke-RestMethod http://localhost:8765/api/status
+          if ($status.awake) { throw "Still awake after --off: $($status | ConvertTo-Json -Compress)" }
           $requests = powercfg /requests | Out-String
           if ($requests -match 'CoffeCup') { throw 'The power request was not released' }
           if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'The smoke test did not finish' }

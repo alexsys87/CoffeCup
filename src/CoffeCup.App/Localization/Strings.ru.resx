@@ -125,7 +125,7 @@
   <data name="Web_Open" xml:space="preserve"><value>Открыть</value></data>
   <data name="Web_Copy" xml:space="preserve"><value>Копировать</value></data>
   <data name="Web_Api" xml:space="preserve"><value>API для скриптов</value></data>
-  <data name="Web_ApiHelp" xml:space="preserve"><value>GET /api/status; POST /api/on, /api/off, /api/timer?minutes=N, /api/extend?minutes=N, /api/until?time=ЧЧ:ММ, /api/monitor-off</value></data>
+  <data name="Web_ApiHelp" xml:space="preserve"><value>GET /api/status; POST /api/on, /api/off, /api/toggle, /api/timer?minutes=N, /api/extend?minutes=N, /api/until?time=ЧЧ:ММ, /api/monitor-off, /api/black-screen</value></data>
   <data name="Tray_Open" xml:space="preserve"><value>Открыть CoffeCup</value></data>
   <data name="Tray_TurnOn" xml:space="preserve"><value>Не давать спать</value></data>
   <data name="Tray_TurnOff" xml:space="preserve"><value>Выключить</value></data>
@@ -156,6 +156,21 @@
   <data name="TimerEnd_Hibernate_Notice" xml:space="preserve"><value>Таймер закончился: компьютер переходит в гибернацию.</value></data>
   <data name="TimerEnd_Shutdown_Notice" xml:space="preserve"><value>Таймер закончился: компьютер выключится через 60 секунд. Отменить можно в меню значка.</value></data>
   <data name="TimerEnd_ShutdownComment" xml:space="preserve"><value>CoffeCup: таймер закончился</value></data>
+  <data name="Settings_TimerWarning" xml:space="preserve"><value>Предупреждать о конце таймера</value></data>
+  <data name="Settings_TimerWarningHint" xml:space="preserve"><value>Окно над треем: можно добавить время или не давать спать дальше</value></data>
+  <data name="Warning_Off" xml:space="preserve"><value>Не предупреждать</value></data>
+  <data name="Warning_Min1" xml:space="preserve"><value>За 1 минуту</value></data>
+  <data name="Warning_Min2" xml:space="preserve"><value>За 2 минуты</value></data>
+  <data name="Warning_Min5" xml:space="preserve"><value>За 5 минут</value></data>
+  <data name="Warning_Min10" xml:space="preserve"><value>За 10 минут</value></data>
+  <data name="Warning_Min15" xml:space="preserve"><value>За 15 минут</value></data>
+  <data name="Warning_Title" xml:space="preserve"><value>Таймер закончится через {0}</value></data>
+  <data name="Warning_Then_AllowSleep" xml:space="preserve"><value>Потом компьютер сможет уснуть по настройкам Windows.</value></data>
+  <data name="Warning_Then_Sleep" xml:space="preserve"><value>Потом компьютер перейдёт в спящий режим.</value></data>
+  <data name="Warning_Then_Hibernate" xml:space="preserve"><value>Потом компьютер перейдёт в гибернацию.</value></data>
+  <data name="Warning_Then_Shutdown" xml:space="preserve"><value>Потом компьютер выключится.</value></data>
+  <data name="Warning_PlusHour" xml:space="preserve"><value>+1 час</value></data>
+  <data name="Warning_Dismiss" xml:space="preserve"><value>Скрыть</value></data>
   <data name="Settings_OnlyAc" xml:space="preserve"><value>Только от сети</value></data>
   <data name="Settings_OnlyAcHint" xml:space="preserve"><value>От батареи компьютер спит как обычно</value></data>
   <data name="Settings_MinBattery" xml:space="preserve"><value>Останавливаться при заряде ниже</value></data>
@@ -209,5 +224,33 @@
   <data name="Update_CheckAutomaticallyDescription" xml:space="preserve"><value>Не чаще раза в сутки CoffeCup спрашивает у GitHub, вышел ли новый релиз. Без вашего согласия ничего не скачивается.</value></data>
   <data name="Update_IncludePrereleases" xml:space="preserve"><value>Предлагать предварительные версии</value></data>
   <data name="Update_IncludePrereleasesDescription" xml:space="preserve"><value>Предлагать и релизы, отмеченные на GitHub как предварительные. Они могут быть менее стабильны.</value></data>
+  <data name="Settings_Hotkeys" xml:space="preserve"><value>Горячие клавиши</value></data>
+  <data name="Hotkey_Enable" xml:space="preserve"><value>Глобальные горячие клавиши</value></data>
+  <data name="Hotkey_EnableHint" xml:space="preserve"><value>Работают в любой программе. Щёлкните поле и нажмите сочетание; Backspace очищает его.</value></data>
+  <data name="Hotkey_Toggle" xml:space="preserve"><value>Не давать спать: вкл / выкл</value></data>
+  <data name="Hotkey_Extend" xml:space="preserve"><value>+30 минут к таймеру</value></data>
+  <data name="Hotkey_MonitorOff" xml:space="preserve"><value>Выключить монитор</value></data>
+  <data name="Hotkey_BlackScreen" xml:space="preserve"><value>Чёрный экран</value></data>
+  <data name="Hotkey_None" xml:space="preserve"><value>не назначено</value></data>
+  <data name="Hotkey_Busy" xml:space="preserve"><value>Занято Windows или другой программой: выберите другое сочетание</value></data>
+  <data name="Hotkey_Invalid" xml:space="preserve"><value>Нужен Ctrl, Alt или Win (или клавиша F13–F24)</value></data>
+  <data name="Hotkey_Clear" xml:space="preserve"><value>Очистить</value></data>
+  <data name="Hotkey_Defaults" xml:space="preserve"><value>Вернуть клавиши по умолчанию</value></data>
+  <data name="Hotkey_TurnedOn" xml:space="preserve"><value>Не давать спать: включено</value></data>
+  <data name="Hotkey_TurnedOff" xml:space="preserve"><value>Не давать спать: выключено</value></data>
+  <data name="Cli_BadArguments" xml:space="preserve"><value>Не удалось разобрать командную строку:</value></data>
+  <data name="Cli_Usage" xml:space="preserve"><value>Команды для CoffeCup (их выполнит запущенная копия; если её нет, CoffeCup запустится в трее):
+
+--on — не давать спать
+--off — выключить
+--toggle — включить / выключить
+--timer 90 — таймер в минутах, или 2h, 1h30m
+--extend 30 — добавить к таймеру
+--until 07:30 — таймер до времени суток
+--monitor-off — выключить монитор
+--black-screen — чёрный экран
+--show — открыть окно
+
+Код возврата: 0 — выполнено, 1 — неверные аргументы, 2 — CoffeCup не ответил, 3 — команда отклонена.</value></data>
   <data name="Settings_AboutText" xml:space="preserve"><value>Не даёт компьютеру уснуть: вручную, по таймеру, по расписанию или пока он занят делом. Бережёт OLED-экраны от статичной картинки.</value></data>
 </root>

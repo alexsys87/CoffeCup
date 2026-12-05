@@ -64,6 +64,7 @@ public sealed class SettingsService
         settings.Awake.Display ??= new();
         settings.Awake.Power ??= new();
         settings.Web ??= new();
+        settings.Hotkeys ??= new();
         settings.Version = AppSettings.CurrentVersion;
     }
 }

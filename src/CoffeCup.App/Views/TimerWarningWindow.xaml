@@ -1,0 +1,39 @@
+<Window
+    x:Class="CoffeCup.App.Views.TimerWarningWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="clr-namespace:CoffeCup.App.Localization"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Title="CoffeCup"
+    Width="420"
+    Background="{DynamicResource ApplicationBackgroundBrush}"
+    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+    BorderThickness="1"
+    Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+    ResizeMode="NoResize"
+    ShowActivated="False"
+    ShowInTaskbar="False"
+    SizeToContent="Height"
+    Topmost="True"
+    WindowStartupLocation="Manual"
+    WindowStyle="None">
+
+    <Grid Margin="20,18,20,18">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Image Grid.Column="0" Width="40" Height="40" Margin="0,2,16,0" VerticalAlignment="Top" Source="pack://application:,,,/Assets/cup-on.png" />
+        <StackPanel Grid.Column="1">
+            <TextBlock x:Name="TitleText" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock x:Name="ActionText" Margin="0,4,0,0" Style="{StaticResource SecondaryText}" />
+            <WrapPanel Margin="0,14,0,0">
+                <ui:Button Margin="0,0,8,8" Appearance="Primary" Click="OnExtend30" Content="{loc:Tr Home_Extend}" />
+                <ui:Button Margin="0,0,8,8" Click="OnExtend60" Content="{loc:Tr Warning_PlusHour}" />
+                <ui:Button Margin="0,0,8,8" Click="OnKeepAwake" Content="{loc:Tr Home_TurnOn}" />
+                <ui:Button Margin="0,0,8,8" Click="OnDismiss" Content="{loc:Tr Warning_Dismiss}" />
+            </WrapPanel>
+        </StackPanel>
+    </Grid>
+</Window>

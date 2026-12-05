@@ -48,7 +48,10 @@ public static class AutostartService
     }
 }
 
-/// <summary>One instance per user; a second launch brings the running window to the front.</summary>
+/// <summary>
+/// One instance per user; a second launch brings the running window to the front, or, with a command
+/// (<c>--timer 90</c>), hands the command to the running copy over <see cref="CoffeCup.Core.Commands.CommandPipe"/>.
+/// </summary>
 public sealed class SingleInstance : IDisposable
 {
     private const string Name = "CoffeCup-7C4E2A90-SingleInstance";
@@ -56,7 +59,8 @@ public sealed class SingleInstance : IDisposable
     private EventWaitHandle? _event;
     private RegisteredWaitHandle? _registration;
 
-    public bool TryAcquire()
+    /// <param name="activateExisting">When another copy runs, ask it to show its window.</param>
+    public bool TryAcquire(bool activateExisting = true)
     {
         _mutex = new Mutex(true, @"Local\" + Name, out var created);
         if (created)
@@ -65,14 +69,17 @@ public sealed class SingleInstance : IDisposable
             return true;
         }
 
-        try
+        if (activateExisting)
         {
-            using var ev = EventWaitHandle.OpenExisting(@"Local\" + Name + "-Show");
-            ev.Set();
-        }
-        catch (WaitHandleCannotBeOpenedException)
-        {
-            // The first instance is still starting up.
+            try
+            {
+                using var ev = EventWaitHandle.OpenExisting(@"Local\" + Name + "-Show");
+                ev.Set();
+            }
+            catch (WaitHandleCannotBeOpenedException)
+            {
+                // The first instance is still starting up.
+            }
         }
 
         _mutex.Dispose();

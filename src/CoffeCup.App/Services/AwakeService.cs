@@ -45,6 +45,9 @@ public sealed class AwakeService : LocalizedViewModel, IAwakeRemote, IDisposable
     /// <summary>Raised for notifications worth a tray balloon (title, text).</summary>
     public event EventHandler<(string Title, string Text)>? Notification;
 
+    /// <summary>Raised on the UI thread when the timer ends within <see cref="PowerSettings.TimerWarningMinutes"/>.</summary>
+    public event EventHandler? TimerWarning;
+
     public AwakeEngine Engine { get; }
 
     public AwakeConfig Config => _settings.Settings.Awake;
@@ -152,6 +155,18 @@ public sealed class AwakeService : LocalizedViewModel, IAwakeRemote, IDisposable
 
     public void ExtendTimer(TimeSpan duration) => Change(() => Engine.ExtendTimer(DateTimeOffset.Now, duration));
 
+    /// <summary>
+    /// "+30 min" from a hotkey or the tray: extends the timer or starts one, but leaves "keep awake until
+    /// turned off" as it is (a stray key press must not turn it into a short timer).
+    /// </summary>
+    public void ExtendUnlessOn(TimeSpan duration)
+    {
+        if (Engine.Mode != ManualMode.On)
+        {
+            ExtendTimer(duration);
+        }
+    }
+
     public void StartTimerUntil(TimeSpan timeOfDay) => Change(() => Engine.StartTimerUntil(TimeText.NextOccurrence(DateTimeOffset.Now, timeOfDay)));
 
     /// <summary>Saves the settings after a page changed <see cref="Config"/> and re-evaluates at once.</summary>
@@ -194,6 +209,9 @@ public sealed class AwakeService : LocalizedViewModel, IAwakeRemote, IDisposable
             case "off":
                 TurnOff();
                 break;
+            case "toggle":
+                Toggle();
+                break;
             case "timer" when request.Minutes is { } m:
                 StartTimer(TimeSpan.FromMinutes(m));
                 break;
@@ -205,6 +223,9 @@ public sealed class AwakeService : LocalizedViewModel, IAwakeRemote, IDisposable
                 break;
             case "monitor-off":
                 TurnOffMonitor();
+                break;
+            case "black-screen":
+                ShowBlackScreen();
                 break;
         }
     }).Task;
@@ -272,6 +293,11 @@ public sealed class AwakeService : LocalizedViewModel, IAwakeRemote, IDisposable
         if (Decision.TimerExpired)
         {
             OnTimerExpired();
+        }
+
+        if (Decision.TimerWarningDue)
+        {
+            TimerWarning?.Invoke(this, EventArgs.Empty);
         }
 
         if (previousMode != Engine.Mode)

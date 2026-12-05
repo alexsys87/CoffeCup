@@ -60,6 +60,8 @@ public sealed class AppSettings
 
     public WebSettings Web { get; set; } = new();
 
+    public HotkeySettings Hotkeys { get; set; } = new();
+
     /// <summary>Look for a new release on GitHub at startup (at most about once a day).</summary>
     public bool CheckForUpdates { get; set; } = true;
 
@@ -96,4 +98,56 @@ public sealed class WebSettings
 
     /// <summary>Optional PIN for the API; empty means none.</summary>
     public string Pin { get; set; } = string.Empty;
+}
+
+public enum HotkeyAction
+{
+    Toggle,
+    Extend,
+    MonitorOff,
+    BlackScreen,
+}
+
+/// <summary>Global hotkeys as text ("Ctrl+Alt+Shift+C"); empty means not assigned.</summary>
+public sealed class HotkeySettings
+{
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>"Keep awake" on / off.</summary>
+    public string Toggle { get; set; } = "Ctrl+Alt+Shift+C";
+
+    /// <summary>+30 minutes to the timer (or a 30-minute timer).</summary>
+    public string Extend { get; set; } = "Ctrl+Alt+Shift+T";
+
+    public string MonitorOff { get; set; } = "Ctrl+Alt+Shift+M";
+
+    public string BlackScreen { get; set; } = "Ctrl+Alt+Shift+B";
+
+    public string Get(HotkeyAction action) => action switch
+    {
+        HotkeyAction.Toggle => Toggle,
+        HotkeyAction.Extend => Extend,
+        HotkeyAction.MonitorOff => MonitorOff,
+        HotkeyAction.BlackScreen => BlackScreen,
+        _ => string.Empty,
+    } ?? string.Empty;
+
+    public void Set(HotkeyAction action, string value)
+    {
+        switch (action)
+        {
+            case HotkeyAction.Toggle:
+                Toggle = value;
+                break;
+            case HotkeyAction.Extend:
+                Extend = value;
+                break;
+            case HotkeyAction.MonitorOff:
+                MonitorOff = value;
+                break;
+            case HotkeyAction.BlackScreen:
+                BlackScreen = value;
+                break;
+        }
+    }
 }

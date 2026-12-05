@@ -150,6 +150,18 @@ public sealed class WebServerTests
     }
 
     [Fact]
+    public async Task Toggle_and_black_screen_are_commands()
+    {
+        var (server, client, remote) = await StartAsync();
+        await using (server)
+        {
+            Assert.Equal(HttpStatusCode.OK, (await client.PostAsync("/api/toggle", null)).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await client.PostAsync("/api/black-screen", null)).StatusCode);
+            Assert.Equal(new[] { "toggle", "black-screen" }, remote.Requests.Select(r => r.Action));
+        }
+    }
+
+    [Fact]
     public async Task Server_can_be_restarted_with_other_options()
     {
         var (server, _, _) = await StartAsync();

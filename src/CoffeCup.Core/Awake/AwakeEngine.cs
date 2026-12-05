@@ -59,6 +59,7 @@ public sealed record MetricsSample(
 /// <param name="TimerExpired">The timer has just run out (reported once).</param>
 /// <param name="TimerRemaining">Time left on the timer.</param>
 /// <param name="ScheduleNextChange">When the schedule switches next, if enabled.</param>
+/// <param name="TimerWarningDue">The timer ends within <see cref="PowerSettings.TimerWarningMinutes"/>: warn now (reported once per timer).</param>
 public sealed record AwakeDecision(
     bool KeepSystem,
     bool KeepDisplay,
@@ -69,7 +70,8 @@ public sealed record AwakeDecision(
     bool IdleActionActive,
     bool TimerExpired,
     TimeSpan? TimerRemaining,
-    DateTime? ScheduleNextChange)
+    DateTime? ScheduleNextChange,
+    bool TimerWarningDue = false)
 {
     public static AwakeDecision None { get; } = new(false, false, [], null, PowerBlock.None, false, false, false, null, null);
 }
@@ -88,6 +90,9 @@ public sealed class AwakeEngine
     private bool _idleActionDone;
     private bool _timerExpiredPending;
 
+    /// <summary>null: not decided for the current timer yet; true: the warning is still to come; false: shown or not needed.</summary>
+    private bool? _timerWarningArmed;
+
     public AwakeEngine(AwakeConfig config) => Config = config;
 
     public AwakeConfig Config { get; set; }
@@ -104,12 +109,14 @@ public sealed class AwakeEngine
     {
         Mode = ManualMode.On;
         TimerUntil = null;
+        _timerWarningArmed = null;
     }
 
     public void TurnOff()
     {
         Mode = ManualMode.Off;
         TimerUntil = null;
+        _timerWarningArmed = null;
     }
 
     public void StartTimer(DateTimeOffset now, TimeSpan duration)
@@ -126,6 +133,7 @@ public sealed class AwakeEngine
     {
         Mode = ManualMode.Timer;
         TimerUntil = until;
+        _timerWarningArmed = null;
     }
 
     /// <summary>Extends a running timer (or starts one) by <paramref name="duration"/>.</summary>
@@ -161,6 +169,8 @@ public sealed class AwakeEngine
             TurnOff();
             _timerExpiredPending = true;
         }
+
+        var warningDue = IsTimerWarningDue(now);
 
         if (Mode == ManualMode.On)
         {
@@ -238,7 +248,29 @@ public sealed class AwakeEngine
             idleActive,
             expired,
             Mode == ManualMode.Timer ? TimerUntil - now : null,
-            Config.Schedule.Enabled ? ScheduleEvaluator.NextChange(Config.Schedule, local) : null);
+            Config.Schedule.Enabled ? ScheduleEvaluator.NextChange(Config.Schedule, local) : null,
+            warningDue);
+    }
+
+    private bool IsTimerWarningDue(DateTimeOffset now)
+    {
+        if (Mode != ManualMode.Timer || TimerUntil is not { } until)
+        {
+            return false;
+        }
+
+        var warning = TimeSpan.FromMinutes(Math.Max(0, Config.Power.TimerWarningMinutes));
+        var left = until - now;
+
+        // A timer started for less than the warning time is not announced: the user has just chosen it.
+        _timerWarningArmed ??= left > warning;
+        if (warning > TimeSpan.Zero && _timerWarningArmed == true && left <= warning)
+        {
+            _timerWarningArmed = false;
+            return true;
+        }
+
+        return false;
     }
 
     /// <summary>Normalized process name: no ".exe", no path, trimmed.</summary>

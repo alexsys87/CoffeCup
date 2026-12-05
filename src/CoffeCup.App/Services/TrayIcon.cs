@@ -21,6 +21,9 @@ public sealed class TrayIcon : IDisposable
     private readonly ContextMenu _menu;
     private readonly MenuItem _toggleItem;
     private readonly MenuItem _cancelShutdownItem;
+    private readonly MenuItem _extendItem;
+    private readonly MenuItem _monitorOffItem;
+    private readonly MenuItem _blackScreenItem;
     private readonly System.Drawing.Icon _iconOn = LoadIcon("tray-on.ico");
     private readonly System.Drawing.Icon _iconOff = LoadIcon("tray-off.ico");
 
@@ -58,10 +61,15 @@ public sealed class TrayIcon : IDisposable
             timer.Items.Add(sub);
         }
 
+        timer.Items.Add(new Separator());
+        _extendItem = Item("Home_Extend", SymbolRegular.Add24, () => actions.Extend(TimeSpan.FromMinutes(30)));
+        timer.Items.Add(_extendItem);
         _menu.Items.Add(timer);
         _menu.Items.Add(new Separator());
-        _menu.Items.Add(Item("Tray_MonitorOff", SymbolRegular.Desktop24, actions.MonitorOff));
-        _menu.Items.Add(Item("Tray_BlackScreen", SymbolRegular.DarkTheme24, actions.BlackScreen));
+        _monitorOffItem = Item("Tray_MonitorOff", SymbolRegular.Desktop24, actions.MonitorOff);
+        _menu.Items.Add(_monitorOffItem);
+        _blackScreenItem = Item("Tray_BlackScreen", SymbolRegular.DarkTheme24, actions.BlackScreen);
+        _menu.Items.Add(_blackScreenItem);
         _cancelShutdownItem = Item("Tray_CancelShutdown", SymbolRegular.DismissCircle24, actions.CancelShutdown);
         _cancelShutdownItem.Visibility = Visibility.Collapsed;
         _menu.Items.Add(_cancelShutdownItem);
@@ -84,6 +92,15 @@ public sealed class TrayIcon : IDisposable
 
         // NotifyIcon.Text is limited to 127 characters.
         _icon.Text = tooltip.Length > 127 ? tooltip[..127] : tooltip;
+    }
+
+    /// <summary>Shows the global hotkeys next to the menu items they run.</summary>
+    public void SetGestures(Func<HotkeyAction, string> gesture)
+    {
+        _toggleItem.InputGestureText = gesture(HotkeyAction.Toggle);
+        _extendItem.InputGestureText = gesture(HotkeyAction.Extend);
+        _monitorOffItem.InputGestureText = gesture(HotkeyAction.MonitorOff);
+        _blackScreenItem.InputGestureText = gesture(HotkeyAction.BlackScreen);
     }
 
     public void ShowBalloon(string title, string text)
@@ -145,6 +162,7 @@ public sealed record TrayActions(
     Action Show,
     Action Toggle,
     Action<TimeSpan> Timer,
+    Action<TimeSpan> Extend,
     Action MonitorOff,
     Action BlackScreen,
     Action CancelShutdown,

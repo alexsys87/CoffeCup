@@ -2,12 +2,14 @@ using System.IO;
 using System.Windows;
 using CoffeCup.App.Views;
 using CoffeCup.App.Views.Pages;
+using CoffeCup.Core.Commands;
+using CoffeCup.Core.Web;
 
 namespace CoffeCup.App.Services;
 
 /// <summary>
 /// "--smoke-test": exercises the real UI on a CI runner (every page, both themes, both languages, timers,
-/// the black screen), then starts the web interface and stays alive for <see cref="WebWindow"/> so the
+/// the black screen, the timer warning, hotkeys, the command pipe), then starts the web interface and stays alive for <see cref="WebWindow"/> so the
 /// workflow can call the API and check "powercfg /requests". Writes %LOCALAPPDATA%\CoffeCup\smoke.log.
 /// </summary>
 public static class SmokeTest
@@ -17,7 +19,7 @@ public static class SmokeTest
 
     public static string LogPath => Path.Combine(SettingsService.DataFolder, "smoke.log");
 
-    public static async Task<int> RunAsync(MainWindow window, AppearanceService appearance, AwakeService awake, ScreenService screen, WebHostService web)
+    public static async Task<int> RunAsync(MainWindow window, AppearanceService appearance, AwakeService awake, ScreenService screen, WebHostService web, HotkeyService hotkeys)
     {
         var log = new List<string>();
         void Step(string text) => log.Add($"{DateTime.Now:HH:mm:ss.fff} {text}");
@@ -58,6 +60,25 @@ public static class SmokeTest
             await Task.Delay(500);
             screen.CloseBlackScreen();
             Step("black screen");
+
+            // A timer shorter than the warning time: the window stays until the timer is turned off.
+            awake.StartTimer(TimeSpan.FromMinutes(3));
+            App.Current.ShowTimerWarning();
+            await Task.Delay(500);
+            Expect(Application.Current.Windows.OfType<TimerWarningWindow>().Any(w => w.IsVisible), "timer warning shown");
+            awake.TurnOff();
+            await Task.Delay(300);
+            Expect(!Application.Current.Windows.OfType<TimerWarningWindow>().Any(w => w.IsVisible), "timer warning closed with the timer");
+            Step("timer warning");
+
+            // Registration may fail on a shared runner (another session holds the keys): log, do not fail.
+            Step("hotkeys " + string.Join(", ", Enum.GetValues<HotkeyAction>().Select(a => $"{a}={hotkeys.StateOf(a)}")));
+
+            Expect(await CommandPipe.SendAsync(CommandPipe.DefaultName, new RemoteRequest("timer", 25), TimeSpan.FromSeconds(10)) == CommandPipe.Ok, "pipe reply");
+            Expect(awake.IsTimerRunning, "timer started through the pipe");
+            Expect(await CommandPipe.SendAsync(CommandPipe.DefaultName, new RemoteRequest("off"), TimeSpan.FromSeconds(10)) == CommandPipe.Ok, "pipe reply");
+            Expect(!awake.IsManualOn, "turned off through the pipe");
+            Step("command pipe");
 
             await web.ApplyAsync();
             Expect(web.IsRunning, "web interface running: " + web.StatusText);

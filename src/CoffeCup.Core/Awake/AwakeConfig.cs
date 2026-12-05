@@ -127,4 +127,7 @@ public sealed class PowerSettings
     public int MinBatteryPercent { get; set; } = 20;
 
     public TimerEndAction TimerEndAction { get; set; } = TimerEndAction.AllowSleep;
+
+    /// <summary>Warn this many minutes before the timer ends (0 = no warning).</summary>
+    public int TimerWarningMinutes { get; set; } = 5;
 }
