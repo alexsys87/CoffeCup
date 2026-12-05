@@ -65,7 +65,27 @@
   <data name="Schedule_StateOff" xml:space="preserve"><value>Off</value></data>
   <data name="Schedule_StateActive" xml:space="preserve"><value>Active now</value></data>
   <data name="Schedule_StateInactive" xml:space="preserve"><value>Not active now</value></data>
-  <data name="Schedule_Help" xml:space="preserve"><value>For every day of the week: from what time to what time the computer must not sleep. Outside these hours it sleeps by the Windows settings. An end earlier than the start continues into the next day (12:00 – 07:00 keeps it awake from noon until 7 in the morning); equal times mean the whole day.</value></data>
+  <data name="Schedule_Help" xml:space="preserve"><value>For every day of the week: from what time to what time the computer must not sleep; + adds another window of the same day (9:00–13:00 and 14:00–18:00). Outside these hours it sleeps by the Windows settings. An end earlier than the start continues into the next day (12:00 – 07:00 keeps it awake from noon until 7 in the morning); equal times mean the whole day.</value></data>
+  <data name="Schedule_And" xml:space="preserve"><value>and</value></data>
+  <data name="Schedule_AddWindow" xml:space="preserve"><value>Add another window for this day</value></data>
+  <data name="Schedule_RemoveWindow" xml:space="preserve"><value>Remove this window</value></data>
+  <data name="DayOff_Header" xml:space="preserve"><value>Days off</value></data>
+  <data name="DayOff_Help" xml:space="preserve"><value>Holidays and vacations: on these dates the schedule does not keep the computer awake (a night window that started the evening before still runs to its end).</value></data>
+  <data name="DayOff_Through" xml:space="preserve"><value>through</value></data>
+  <data name="DayOff_Add" xml:space="preserve"><value>Add days off</value></data>
+  <data name="DayOff_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="DayOff_RemovePast" xml:space="preserve"><value>Remove past ones</value></data>
+  <data name="DayOff_Past" xml:space="preserve"><value>passed</value></data>
+  <data name="DayOff_Days" xml:space="preserve"><value>days: {0}</value></data>
+  <data name="Wake_Header" xml:space="preserve"><value>Wake from sleep</value></data>
+  <data name="Wake_Enable" xml:space="preserve"><value>Wake the computer when a window starts</value></data>
+  <data name="Wake_Hint" xml:space="preserve"><value>For night jobs such as backups: a sleeping or hibernated computer wakes at the start of the next window, stays awake through it and then sleeps again by the Windows settings. Needs "Allow wake timers" in the power plan; CoffeCup must be running.</value></data>
+  <data name="Wake_Next" xml:space="preserve"><value>Next wake: {0}</value></data>
+  <data name="Wake_NotAllowed" xml:space="preserve"><value>Wake timers are turned off in the power plan: the computer will not wake at {0}</value></data>
+  <data name="Wake_Unsupported" xml:space="preserve"><value>This computer cannot be woken by a timer</value></data>
+  <data name="Wake_NoWindow" xml:space="preserve"><value>No window starts within a year</value></data>
+  <data name="Wake_ModernStandby" xml:space="preserve"><value>This computer uses modern standby: Windows may not wake it for programs. Hibernation or a power plan with classic sleep works more reliably.</value></data>
+  <data name="Wake_Allow" xml:space="preserve"><value>Allow wake timers (on AC power)</value></data>
   <data name="Schedule_From" xml:space="preserve"><value>from</value></data>
   <data name="Schedule_To" xml:space="preserve"><value>to</value></data>
   <data name="Schedule_BadTime" xml:space="preserve"><value>Time as HH:MM</value></data>
@@ -131,6 +151,8 @@
   <data name="Web_StatusError" xml:space="preserve"><value>Not started: {0}</value></data>
   <data name="Web_PortInUse" xml:space="preserve"><value>port {0} is used by another program</value></data>
   <data name="Web_AllowLan" xml:space="preserve"><value>Access from other devices</value></data>
+  <data name="Web_Qr" xml:space="preserve"><value>Open on a phone</value></data>
+  <data name="Web_QrHint" xml:space="preserve"><value>Scan the code with the phone's camera (the phone must be in the same network). The PIN is not in the code.</value></data>
   <data name="Web_AllowLanHint" xml:space="preserve"><value>Phones and computers in the local network; Windows may ask to allow access in the firewall</value></data>
   <data name="Web_Port" xml:space="preserve"><value>Port</value></data>
   <data name="Web_BadPort" xml:space="preserve"><value>A port from 1024 to 65535</value></data>
@@ -163,6 +185,16 @@
   <data name="Settings_Power" xml:space="preserve"><value>Power</value></data>
   <data name="Settings_TimerEnd" xml:space="preserve"><value>When the timer ends</value></data>
   <data name="Settings_TimerEndHint" xml:space="preserve"><value>Not done while the schedule or a trigger still keeps the computer awake</value></data>
+  <data name="Settings_TimerCommand" xml:space="preserve"><value>Run a command when the timer ends</value></data>
+  <data name="Settings_TimerCommandHint" xml:space="preserve"><value>Runs hidden via cmd.exe before the action above (sleep waits for it up to a minute): disconnect a VPN, send a report, stop a server. Empty — nothing.</value></data>
+  <data name="Settings_TimerCommandRun" xml:space="preserve"><value>Run now</value></data>
+  <data name="Settings_TimerCommandPlaceholder" xml:space="preserve"><value>e.g. rasdial /disconnect</value></data>
+  <data name="Command_Title" xml:space="preserve"><value>Command at timer end</value></data>
+  <data name="Command_Running" xml:space="preserve"><value>Running…</value></data>
+  <data name="Command_Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Command_ExitCode" xml:space="preserve"><value>Finished with exit code {0}</value></data>
+  <data name="Command_StillRunning" xml:space="preserve"><value>Still running after a minute: left to finish on its own</value></data>
+  <data name="Command_NotStarted" xml:space="preserve"><value>Could not start.</value></data>
   <data name="TimerEnd_AllowSleep" xml:space="preserve"><value>Allow sleep</value></data>
   <data name="TimerEnd_Sleep" xml:space="preserve"><value>Sleep</value></data>
   <data name="TimerEnd_Hibernate" xml:space="preserve"><value>Hibernate</value></data>
@@ -191,6 +223,11 @@
   <data name="Settings_OnlyAcHint" xml:space="preserve"><value>On battery the computer sleeps as usual</value></data>
   <data name="Settings_MinBattery" xml:space="preserve"><value>Stop below battery charge</value></data>
   <data name="Settings_MinBatteryHint" xml:space="preserve"><value>0 — never</value></data>
+  <data name="Settings_Lid" xml:space="preserve"><value>Keep working with the lid closed</value></data>
+  <data name="Settings_LidHint" xml:space="preserve"><value>While the computer is kept awake, closing the lid does nothing (the power plan's lid action is changed and put back afterwards). Mind the heat: do not put a working laptop into a bag.</value></data>
+  <data name="Lid_Active" xml:space="preserve"><value>Now: closing the lid does nothing</value></data>
+  <data name="Lid_Waiting" xml:space="preserve"><value>Works while the computer is kept awake</value></data>
+  <data name="Lid_Failed" xml:space="preserve"><value>Could not change the power plan (possibly blocked by a policy)</value></data>
   <data name="Unit_PerSecond" xml:space="preserve"><value>/s</value></data>
   <data name="Unit_KBps" xml:space="preserve"><value>KB/s</value></data>
   <data name="Unit_Seconds" xml:space="preserve"><value>s</value></data>

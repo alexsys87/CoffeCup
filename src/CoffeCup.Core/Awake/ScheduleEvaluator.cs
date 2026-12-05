@@ -3,7 +3,14 @@ namespace CoffeCup.Core.Awake;
 /// <summary>Answers whether a <see cref="WeeklySchedule"/> asks to keep awake at a given local time.</summary>
 public static class ScheduleEvaluator
 {
-    /// <summary>True when <paramref name="now"/> falls into the window of its day or into the part of yesterday's window that runs past midnight.</summary>
+    /// <summary>How far <see cref="NextChange"/> looks ahead: long enough to see past a vacation.</summary>
+    public const int DefaultHorizonDays = 31;
+
+    /// <summary>
+    /// True when <paramref name="now"/> falls into a window of its day or into the part of a yesterday's window
+    /// that runs past midnight. Windows of days off (<see cref="WeeklySchedule.Exceptions"/>) do not start;
+    /// a window that started the evening before a day off still runs to its end.
+    /// </summary>
     public static bool IsActive(WeeklySchedule schedule, DateTime now)
     {
         if (!schedule.Enabled || schedule.Days.Count < 7)
@@ -12,56 +19,118 @@ public static class ScheduleEvaluator
         }
 
         var time = now.TimeOfDay;
-        var today = schedule[now.DayOfWeek];
-        if (today.Enabled)
+        if (RuleFor(schedule, now.Date) is { } today)
         {
-            if (today.Start == today.End)
+            foreach (var (start, end) in today.Windows())
             {
-                return true;
-            }
-
-            if (today.Start < today.End ? time >= today.Start && time < today.End : time >= today.Start)
-            {
-                return true;
+                if (start == end || (start < end ? time >= start && time < end : time >= start))
+                {
+                    return true;
+                }
             }
         }
 
-        var yesterday = schedule[now.AddDays(-1).DayOfWeek];
-        return yesterday.Enabled && yesterday.End < yesterday.Start && time < yesterday.End;
+        if (RuleFor(schedule, now.Date.AddDays(-1)) is { } yesterday)
+        {
+            foreach (var (start, end) in yesterday.Windows())
+            {
+                if (end < start && time < end)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /// <summary>
-    /// The next moment (after <paramref name="now"/>, within a week) where <see cref="IsActive"/> changes,
-    /// or null when it never changes. Minute resolution.
+    /// The next moment (after <paramref name="now"/>, within <paramref name="horizonDays"/>) where <see cref="IsActive"/>
+    /// changes, or null when it does not change. Minute resolution.
     /// </summary>
-    public static DateTime? NextChange(WeeklySchedule schedule, DateTime now)
+    public static DateTime? NextChange(WeeklySchedule schedule, DateTime now, int horizonDays = DefaultHorizonDays)
     {
-        var current = IsActive(schedule, now);
-        var candidates = new SortedSet<DateTime>();
-        for (var d = -1; d <= 7; d++)
+        if (!schedule.Enabled)
         {
-            var day = now.Date.AddDays(d);
-            var rule = schedule.Days.Count == 7 ? schedule[day.DayOfWeek] : null;
-            if (rule is not { Enabled: true })
-            {
-                // Midnight of a disabled day can end yesterday's all-day window.
-                candidates.Add(day);
-                continue;
-            }
-
-            candidates.Add(day + rule.Start);
-            candidates.Add(rule.End <= rule.Start ? day.AddDays(1) + rule.End : day + rule.End);
-            candidates.Add(day);
+            return null;
         }
 
-        foreach (var t in candidates)
+        var current = IsActive(schedule, now);
+        foreach (var t in Candidates(schedule, now, horizonDays))
         {
-            if (t > now && IsActive(schedule, t) != current)
+            if (IsActive(schedule, t) != current)
             {
                 return t;
             }
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// The next moment after <paramref name="now"/> where a keep-awake period begins (inactive just before, active from it),
+    /// within <paramref name="horizonDays"/>; null when none. Used for the wake timer.
+    /// </summary>
+    public static DateTime? NextStart(WeeklySchedule schedule, DateTime now, int horizonDays = 366)
+    {
+        if (!schedule.Enabled)
+        {
+            return null;
+        }
+
+        foreach (var t in Candidates(schedule, now, horizonDays))
+        {
+            if (IsActive(schedule, t) && !IsActive(schedule, t.AddTicks(-1)))
+            {
+                return t;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The enabled rule of the date's weekday, or null for a disabled day or a day off.</summary>
+    private static DaySchedule? RuleFor(WeeklySchedule schedule, DateTime date)
+    {
+        var rule = schedule[date.DayOfWeek];
+        return rule.Enabled && !schedule.IsDayOff(DateOnly.FromDateTime(date)) ? rule : null;
+    }
+
+    /// <summary>Every moment after <paramref name="now"/> where the state may change, in order: window starts, ends and midnights.</summary>
+    private static SortedSet<DateTime> Candidates(WeeklySchedule schedule, DateTime now, int horizonDays)
+    {
+        var result = new SortedSet<DateTime>();
+        if (schedule.Days.Count < 7)
+        {
+            return result;
+        }
+
+        for (var d = -1; d <= horizonDays; d++)
+        {
+            var day = now.Date.AddDays(d);
+
+            // Midnight can end yesterday's all-day window or begin a day off.
+            Add(day);
+            if (!schedule[day.DayOfWeek].Enabled)
+            {
+                continue;
+            }
+
+            foreach (var (start, end) in schedule[day.DayOfWeek].Windows())
+            {
+                Add(day + start);
+                Add(end <= start ? day.AddDays(1) + end : day + end);
+            }
+        }
+
+        return result;
+
+        void Add(DateTime t)
+        {
+            if (t > now)
+            {
+                result.Add(t);
+            }
+        }
     }
 }

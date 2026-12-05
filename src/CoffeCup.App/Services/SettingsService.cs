@@ -63,6 +63,7 @@ public sealed class SettingsService
         settings.Awake.Triggers.Processes ??= [];
         settings.Awake.Display ??= new();
         settings.Awake.Power ??= new();
+        settings.Awake.Power.TimerEndCommand ??= string.Empty;
         settings.Web ??= new();
         settings.Hotkeys ??= new();
         settings.Version = AppSettings.CurrentVersion;

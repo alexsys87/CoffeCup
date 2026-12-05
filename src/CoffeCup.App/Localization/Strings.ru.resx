@@ -65,7 +65,27 @@
   <data name="Schedule_StateOff" xml:space="preserve"><value>Выключено</value></data>
   <data name="Schedule_StateActive" xml:space="preserve"><value>Сейчас действует</value></data>
   <data name="Schedule_StateInactive" xml:space="preserve"><value>Сейчас не действует</value></data>
-  <data name="Schedule_Help" xml:space="preserve"><value>Для каждого дня недели: с какого и до какого времени компьютер не должен засыпать. Вне этих часов он уснёт по настройкам Windows. Конец раньше начала продолжается на следующий день (12:00 – 07:00 — с полудня до 7 утра); одинаковое время — весь день.</value></data>
+  <data name="Schedule_Help" xml:space="preserve"><value>Для каждого дня недели: с какого и до какого времени компьютер не должен засыпать; + добавляет ещё один промежуток в тот же день (9:00–13:00 и 14:00–18:00). Вне этих часов он уснёт по настройкам Windows. Конец раньше начала продолжается на следующий день (12:00 – 07:00 — с полудня до 7 утра); одинаковое время — весь день.</value></data>
+  <data name="Schedule_And" xml:space="preserve"><value>и</value></data>
+  <data name="Schedule_AddWindow" xml:space="preserve"><value>Добавить ещё промежуток в этот день</value></data>
+  <data name="Schedule_RemoveWindow" xml:space="preserve"><value>Удалить промежуток</value></data>
+  <data name="DayOff_Header" xml:space="preserve"><value>Выходные дни</value></data>
+  <data name="DayOff_Help" xml:space="preserve"><value>Праздники и отпуск: в эти даты расписание не держит компьютер (ночной промежуток, начавшийся накануне вечером, доработает до конца).</value></data>
+  <data name="DayOff_Through" xml:space="preserve"><value>по</value></data>
+  <data name="DayOff_Add" xml:space="preserve"><value>Добавить выходные</value></data>
+  <data name="DayOff_Remove" xml:space="preserve"><value>Удалить</value></data>
+  <data name="DayOff_RemovePast" xml:space="preserve"><value>Удалить прошедшие</value></data>
+  <data name="DayOff_Past" xml:space="preserve"><value>прошли</value></data>
+  <data name="DayOff_Days" xml:space="preserve"><value>дней: {0}</value></data>
+  <data name="Wake_Header" xml:space="preserve"><value>Пробуждение</value></data>
+  <data name="Wake_Enable" xml:space="preserve"><value>Будить компьютер к началу промежутка</value></data>
+  <data name="Wake_Hint" xml:space="preserve"><value>Для ночных задач вроде резервного копирования: спящий компьютер проснётся к началу следующего промежутка, не уснёт до его конца и потом снова уснёт по настройкам Windows. Нужно разрешение «Таймеры пробуждения» в схеме питания; CoffeCup должен быть запущен.</value></data>
+  <data name="Wake_Next" xml:space="preserve"><value>Следующее пробуждение: {0}</value></data>
+  <data name="Wake_NotAllowed" xml:space="preserve"><value>Таймеры пробуждения выключены в схеме питания: компьютер не проснётся в {0}</value></data>
+  <data name="Wake_Unsupported" xml:space="preserve"><value>Этот компьютер не умеет просыпаться по таймеру</value></data>
+  <data name="Wake_NoWindow" xml:space="preserve"><value>В ближайший год промежутков нет</value></data>
+  <data name="Wake_ModernStandby" xml:space="preserve"><value>Компьютер использует современный режим ожидания: Windows может не будить его ради программ. Надёжнее работает гибернация.</value></data>
+  <data name="Wake_Allow" xml:space="preserve"><value>Разрешить таймеры пробуждения (от сети)</value></data>
   <data name="Schedule_From" xml:space="preserve"><value>с</value></data>
   <data name="Schedule_To" xml:space="preserve"><value>до</value></data>
   <data name="Schedule_BadTime" xml:space="preserve"><value>Время в виде ЧЧ:ММ</value></data>
@@ -131,6 +151,8 @@
   <data name="Web_StatusError" xml:space="preserve"><value>Не запущен: {0}</value></data>
   <data name="Web_PortInUse" xml:space="preserve"><value>порт {0} занят другой программой</value></data>
   <data name="Web_AllowLan" xml:space="preserve"><value>Доступ с других устройств</value></data>
+  <data name="Web_Qr" xml:space="preserve"><value>Открыть на телефоне</value></data>
+  <data name="Web_QrHint" xml:space="preserve"><value>Наведите камеру телефона на код (телефон должен быть в той же сети). PIN в код не входит.</value></data>
   <data name="Web_AllowLanHint" xml:space="preserve"><value>Телефоны и компьютеры в локальной сети; Windows может спросить разрешение в брандмауэре</value></data>
   <data name="Web_Port" xml:space="preserve"><value>Порт</value></data>
   <data name="Web_BadPort" xml:space="preserve"><value>Порт от 1024 до 65535</value></data>
@@ -163,6 +185,16 @@
   <data name="Settings_Power" xml:space="preserve"><value>Питание</value></data>
   <data name="Settings_TimerEnd" xml:space="preserve"><value>Когда таймер закончится</value></data>
   <data name="Settings_TimerEndHint" xml:space="preserve"><value>Не выполняется, если компьютер ещё держит расписание или автоматика</value></data>
+  <data name="Settings_TimerCommand" xml:space="preserve"><value>Выполнить команду по окончании таймера</value></data>
+  <data name="Settings_TimerCommandHint" xml:space="preserve"><value>Запускается скрыто через cmd.exe перед действием выше (сон ждёт её до минуты): отключить VPN, отправить отчёт, остановить сервер. Пусто — ничего.</value></data>
+  <data name="Settings_TimerCommandRun" xml:space="preserve"><value>Выполнить сейчас</value></data>
+  <data name="Settings_TimerCommandPlaceholder" xml:space="preserve"><value>например: rasdial /disconnect</value></data>
+  <data name="Command_Title" xml:space="preserve"><value>Команда по таймеру</value></data>
+  <data name="Command_Running" xml:space="preserve"><value>Выполняется…</value></data>
+  <data name="Command_Done" xml:space="preserve"><value>Выполнено</value></data>
+  <data name="Command_ExitCode" xml:space="preserve"><value>Завершилась с кодом {0}</value></data>
+  <data name="Command_StillRunning" xml:space="preserve"><value>Через минуту ещё работает: оставлена доделывать сама</value></data>
+  <data name="Command_NotStarted" xml:space="preserve"><value>Не удалось запустить.</value></data>
   <data name="TimerEnd_AllowSleep" xml:space="preserve"><value>Разрешить сон</value></data>
   <data name="TimerEnd_Sleep" xml:space="preserve"><value>Спящий режим</value></data>
   <data name="TimerEnd_Hibernate" xml:space="preserve"><value>Гибернация</value></data>
@@ -191,6 +223,11 @@
   <data name="Settings_OnlyAcHint" xml:space="preserve"><value>От батареи компьютер спит как обычно</value></data>
   <data name="Settings_MinBattery" xml:space="preserve"><value>Останавливаться при заряде ниже</value></data>
   <data name="Settings_MinBatteryHint" xml:space="preserve"><value>0 — никогда</value></data>
+  <data name="Settings_Lid" xml:space="preserve"><value>Работать с закрытой крышкой</value></data>
+  <data name="Settings_LidHint" xml:space="preserve"><value>Пока компьютер не спит, закрытие крышки ничего не делает (действие крышки в схеме питания меняется и потом возвращается). Следите за нагревом: не кладите работающий ноутбук в сумку.</value></data>
+  <data name="Lid_Active" xml:space="preserve"><value>Сейчас: закрытие крышки ничего не делает</value></data>
+  <data name="Lid_Waiting" xml:space="preserve"><value>Действует, пока компьютер не спит</value></data>
+  <data name="Lid_Failed" xml:space="preserve"><value>Не удалось изменить схему питания (возможно, запрещено политикой)</value></data>
   <data name="Unit_PerSecond" xml:space="preserve"><value>/с</value></data>
   <data name="Unit_KBps" xml:space="preserve"><value>КБ/с</value></data>
   <data name="Unit_Seconds" xml:space="preserve"><value>с</value></data>

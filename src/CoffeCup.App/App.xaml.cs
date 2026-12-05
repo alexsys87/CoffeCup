@@ -97,6 +97,11 @@ public partial class App : Application
         awake.Start();
         UpdateTray();
 
+        // After the first evaluation: a lid action left changed by a crash is put back (or kept, if still needed).
+        _services.GetRequiredService<LidService>().Start();
+        _services.GetRequiredService<WakeTimerService>().Start();
+        SessionEnding += (_, _) => _services?.GetRequiredService<LidService>().Dispose();
+
         var hotkeys = _services.GetRequiredService<HotkeyService>();
         hotkeys.Changed += (_, _) => _tray?.SetGestures(hotkeys.GestureText);
         hotkeys.Feedback += (_, text) => Notify("CoffeCup", text);
@@ -131,7 +136,9 @@ public partial class App : Application
                     awake,
                     _services.GetRequiredService<ScreenService>(),
                     _services.GetRequiredService<WebHostService>(),
-                    hotkeys);
+                    hotkeys,
+                    _services.GetRequiredService<WakeTimerService>(),
+                    _services.GetRequiredService<LidService>());
                 await ExitAsync(code);
             });
             return;
@@ -193,6 +200,8 @@ public partial class App : Application
             if (_services != null)
             {
                 _services.GetRequiredService<HotkeyService>().Dispose();
+                _services.GetRequiredService<LidService>().Dispose();
+                _services.GetRequiredService<WakeTimerService>().Dispose();
                 _services.GetRequiredService<HistoryService>().Dispose();
                 _services.GetRequiredService<AwakeService>().Dispose();
                 var web = _services.GetRequiredService<WebHostService>().DisposeAsync().AsTask();
@@ -312,6 +321,8 @@ public partial class App : Application
         services.AddSingleton<WebHostService>();
         services.AddSingleton<HotkeyService>();
         services.AddSingleton<HistoryService>();
+        services.AddSingleton<WakeTimerService>();
+        services.AddSingleton<LidService>();
 
         services.AddSingleton<HomePageViewModel>();
         services.AddSingleton<SchedulePageViewModel>();
