@@ -86,6 +86,13 @@ public sealed class AwakeService : LocalizedViewModel, IAwakeRemote, IDisposable
         ? Loc.Format(ScheduleEvaluator.IsActive(Config.Schedule, DateTime.Now) ? "Status_ScheduleUntil" : "Status_ScheduleFrom", next.ToString("ddd HH:mm", Loc.Instance.Culture))
         : string.Empty;
 
+    /// <summary>Which "running programs" rule matches now (for the triggers page).</summary>
+    public string ProcessMatchText => !Config.Triggers.ProcessesEnabled
+        ? string.Empty
+        : ProcessRule.FindMatch(AwakeEngine.ParseRules(Config.Triggers.Processes), LastSample) is { } match
+            ? Loc.Format("Triggers_MatchNow", match)
+            : Loc.Get("Triggers_MatchNone");
+
     public string CpuText => Percent(LastSample.CpuPercent);
 
     public string GpuText => Percent(LastSample.GpuPercent);
@@ -263,7 +270,8 @@ public sealed class AwakeService : LocalizedViewModel, IAwakeRemote, IDisposable
                 MetricsSample sample;
                 try
                 {
-                    sample = _sampler.Sample(Config.Triggers.ProcessesEnabled);
+                    var triggers = Config.Triggers;
+                    sample = _sampler.Sample(triggers.ProcessesEnabled ? AwakeEngine.ParseRules(triggers.Processes) : []);
                 }
                 catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or UnauthorizedAccessException)
                 {

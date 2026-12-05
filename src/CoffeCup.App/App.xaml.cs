@@ -91,6 +91,9 @@ public partial class App : Application
         awake.StateChanged += (_, _) => UpdateTray();
         awake.Notification += (_, n) => Notify(n.Title, n.Text);
         awake.TimerWarning += (_, _) => ShowTimerWarning();
+
+        // Created before the first evaluation so the history sees it.
+        _services.GetRequiredService<HistoryService>();
         awake.Start();
         UpdateTray();
 
@@ -190,6 +193,7 @@ public partial class App : Application
             if (_services != null)
             {
                 _services.GetRequiredService<HotkeyService>().Dispose();
+                _services.GetRequiredService<HistoryService>().Dispose();
                 _services.GetRequiredService<AwakeService>().Dispose();
                 var web = _services.GetRequiredService<WebHostService>().DisposeAsync().AsTask();
                 var commands = _commands?.DisposeAsync().AsTask() ?? Task.CompletedTask;
@@ -307,18 +311,21 @@ public partial class App : Application
         services.AddSingleton<AwakeService>();
         services.AddSingleton<WebHostService>();
         services.AddSingleton<HotkeyService>();
+        services.AddSingleton<HistoryService>();
 
         services.AddSingleton<HomePageViewModel>();
         services.AddSingleton<SchedulePageViewModel>();
         services.AddSingleton<TriggersPageViewModel>();
         services.AddSingleton<DisplayPageViewModel>();
         services.AddSingleton<WebAccessPageViewModel>();
+        services.AddSingleton<HistoryPageViewModel>();
         services.AddSingleton<SettingsPageViewModel>();
         services.AddSingleton<HomePage>();
         services.AddSingleton<SchedulePage>();
         services.AddSingleton<TriggersPage>();
         services.AddSingleton<DisplayPage>();
         services.AddSingleton<WebAccessPage>();
+        services.AddSingleton<HistoryPage>();
         services.AddSingleton<SettingsPage>();
         services.AddSingleton<MainWindow>();
 

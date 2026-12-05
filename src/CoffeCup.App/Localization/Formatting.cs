@@ -23,4 +23,18 @@ public static class Formatting
         var format = unit == 0 ? "0" : size < 10 ? "0.##" : size < 100 ? "0.#" : "0";
         return $"{size.ToString(format, Loc.Instance.Culture)} {Loc.Get(Units[unit])}";
     }
+
+    /// <summary>"2 h 15 min", "45 min", "&lt; 1 min".</summary>
+    public static string Duration(TimeSpan span)
+    {
+        var minutes = (long)Math.Round(span.TotalMinutes);
+        if (minutes < 1)
+        {
+            return Loc.Get("Duration_LessThanMinute");
+        }
+
+        return minutes < 60
+            ? Loc.Format("Duration_Minutes", minutes)
+            : Loc.Format("Duration_HoursMinutes", minutes / 60, minutes % 60);
+    }
 }

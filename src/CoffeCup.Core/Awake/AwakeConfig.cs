@@ -79,7 +79,10 @@ public sealed class TriggerSettings
 
     public bool ProcessesEnabled { get; set; }
 
-    /// <summary>Process names (with or without ".exe"); any of them running keeps the computer awake.</summary>
+    /// <summary>
+    /// Rules, one per entry (see <see cref="ProcessRule"/>): a process name (with or without ".exe"), a name and
+    /// text of its command line, or "title:" and text of a window title. Any match keeps the computer awake.
+    /// </summary>
     public List<string> Processes { get; set; } = [];
 
     /// <summary>A load trigger fires after the value stays above its threshold this long.</summary>

@@ -1,7 +1,9 @@
 using System.IO;
 using System.Windows;
 using CoffeCup.App.Views;
+using CoffeCup.App.Native;
 using CoffeCup.App.Views.Pages;
+using CoffeCup.Core.Awake;
 using CoffeCup.Core.Commands;
 using CoffeCup.Core.Web;
 
@@ -9,7 +11,7 @@ namespace CoffeCup.App.Services;
 
 /// <summary>
 /// "--smoke-test": exercises the real UI on a CI runner (every page, both themes, both languages, timers,
-/// the black screen, the timer warning, hotkeys, the command pipe), then starts the web interface and stays alive for <see cref="WebWindow"/> so the
+/// the black screen, the timer warning, hotkeys, the command pipe, process rules), then starts the web interface and stays alive for <see cref="WebWindow"/> so the
 /// workflow can call the API and check "powercfg /requests". Writes %LOCALAPPDATA%\CoffeCup\smoke.log.
 /// </summary>
 public static class SmokeTest
@@ -27,7 +29,7 @@ public static class SmokeTest
         try
         {
             await Task.Delay(1000);
-            foreach (var page in new[] { typeof(HomePage), typeof(SchedulePage), typeof(TriggersPage), typeof(DisplayPage), typeof(WebAccessPage), typeof(SettingsPage) })
+            foreach (var page in new[] { typeof(HomePage), typeof(SchedulePage), typeof(TriggersPage), typeof(DisplayPage), typeof(WebAccessPage), typeof(HistoryPage), typeof(SettingsPage) })
             {
                 window.ShowPage(page);
                 await Task.Delay(400);
@@ -79,6 +81,27 @@ public static class SmokeTest
             Expect(await CommandPipe.SendAsync(CommandPipe.DefaultName, new RemoteRequest("off"), TimeSpan.FromSeconds(10)) == CommandPipe.Ok, "pipe reply");
             Expect(!awake.IsManualOn, "turned off through the pipe");
             Step("command pipe");
+
+            // Process rules on real Windows: our own command line and window title are readable, and a
+            // command-line rule makes the engine keep the computer awake.
+            var own = ProcessInspector.CommandLine(Environment.ProcessId);
+            Expect(own?.Contains(Argument, StringComparison.OrdinalIgnoreCase) == true, "own command line readable: " + own);
+            Expect(ProcessInspector.WindowTitles().Contains("CoffeCup"), "window titles readable");
+            var triggers = awake.Config.Triggers;
+            var (enabled, rules) = (triggers.ProcessesEnabled, triggers.Processes);
+            triggers.ProcessesEnabled = true;
+            triggers.Processes = ["* " + Argument];
+            awake.ConfigChanged();
+            for (var i = 0; i < 30 && !awake.Decision.Reasons.Contains(AwakeReason.Process); i++)
+            {
+                await Task.Delay(500);
+            }
+
+            Expect(awake.Decision.Reasons.Contains(AwakeReason.Process), "command-line rule matched");
+            Step("process rules: " + awake.Decision.Process);
+            triggers.ProcessesEnabled = enabled;
+            triggers.Processes = rules;
+            awake.ConfigChanged();
 
             await web.ApplyAsync();
             Expect(web.IsRunning, "web interface running: " + web.StatusText);

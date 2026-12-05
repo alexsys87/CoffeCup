@@ -6,6 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="App_Title" xml:space="preserve"><value>CoffeCup</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
   <data name="Error_Title" xml:space="preserve"><value>Error</value></data>
   <data name="Nav_Home" xml:space="preserve"><value>Home</value></data>
   <data name="Nav_Settings" xml:space="preserve"><value>Settings</value></data>
@@ -13,6 +14,7 @@
   <data name="Nav_Triggers" xml:space="preserve"><value>Automatic</value></data>
   <data name="Nav_Display" xml:space="preserve"><value>Screen</value></data>
   <data name="Nav_Web" xml:space="preserve"><value>Web interface</value></data>
+  <data name="Nav_History" xml:space="preserve"><value>History</value></data>
   <data name="Home_Header" xml:space="preserve"><value>Coffee break is cancelled</value></data>
   <data name="Home_TurnOn" xml:space="preserve"><value>Keep awake</value></data>
   <data name="Home_TurnOff" xml:space="preserve"><value>Turn off</value></data>
@@ -83,7 +85,15 @@
   <data name="Triggers_Network" xml:space="preserve"><value>Network traffic</value></data>
   <data name="Triggers_NetworkHint" xml:space="preserve"><value>Keep awake while at least {0} KB/s are received or sent (downloads, torrents, backups)</value></data>
   <data name="Triggers_Processes" xml:space="preserve"><value>Running programs</value></data>
-  <data name="Triggers_ProcessesHint" xml:space="preserve"><value>Keep awake while any of these processes runs: one name per line, e.g. python or ffmpeg</value></data>
+  <data name="Triggers_ProcessesHint" xml:space="preserve"><value>Keep awake while any of these programs runs: one rule per line</value></data>
+  <data name="Triggers_ProcessesSyntax" xml:space="preserve"><value>ffmpeg — by process name · python train.py — the command line must contain "train.py" · * render.js — any process with this text in its command line · "My App" --x — a name with spaces · title:Rendering — a window whose title contains the text. Case does not matter.</value></data>
+  <data name="Triggers_MatchNow" xml:space="preserve"><value>Matches now: {0}</value></data>
+  <data name="Triggers_MatchNone" xml:space="preserve"><value>No rule matches now</value></data>
+  <data name="Triggers_RunningButton" xml:space="preserve"><value>Running programs…</value></data>
+  <data name="Triggers_RunningTitle" xml:space="preserve"><value>Running programs</value></data>
+  <data name="Triggers_RunningIntro" xml:space="preserve"><value>Processes with their command lines and the titles of open windows. Copy a distinctive part into a rule.</value></data>
+  <data name="Triggers_RunningNoCommandLine" xml:space="preserve"><value>Command line not available (system or administrator processes):</value></data>
+  <data name="Triggers_RunningWindows" xml:space="preserve"><value>Windows:</value></data>
   <data name="Triggers_Timing" xml:space="preserve"><value>Timing</value></data>
   <data name="Triggers_Sustain" xml:space="preserve"><value>Count load after</value></data>
   <data name="Triggers_SustainHint" xml:space="preserve"><value>Load must last this long before it counts (programs are counted at once)</value></data>
@@ -224,6 +234,36 @@ Close CoffeCup and unpack the archive over the current copy.</value></data>
   <data name="Update_CheckAutomaticallyDescription" xml:space="preserve"><value>At most once a day CoffeCup asks GitHub whether a new release is out. Nothing is downloaded without your consent.</value></data>
   <data name="Update_IncludePrereleases" xml:space="preserve"><value>Offer pre-release versions</value></data>
   <data name="Update_IncludePrereleasesDescription" xml:space="preserve"><value>Also offer releases marked on GitHub as pre-release. They may be less stable.</value></data>
+  <data name="History_Header" xml:space="preserve"><value>History</value></data>
+  <data name="History_Title" xml:space="preserve"><value>Why the computer did not sleep</value></data>
+  <data name="History_Hint" xml:space="preserve"><value>When CoffeCup kept the computer awake and why, and when Windows slept, for the last 7 days.</value></data>
+  <data name="History_Today" xml:space="preserve"><value>Today kept awake: {0}</value></data>
+  <data name="History_Week" xml:space="preserve"><value>Last 7 days: {0}</value></data>
+  <data name="History_DayAwake" xml:space="preserve"><value>kept awake {0}</value></data>
+  <data name="History_Slept" xml:space="preserve"><value>Windows slept</value></data>
+  <data name="History_Empty" xml:space="preserve"><value>Nothing yet: periods appear here when something keeps the computer awake.</value></data>
+  <data name="History_Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="History_ClearTitle" xml:space="preserve"><value>Clear the history?</value></data>
+  <data name="History_ClearMessage" xml:space="preserve"><value>All recorded periods will be deleted.</value></data>
+  <data name="Duration_LessThanMinute" xml:space="preserve"><value>&lt; 1 min</value></data>
+  <data name="Duration_Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Duration_HoursMinutes" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="Diag_Title" xml:space="preserve"><value>Who else keeps the computer awake</value></data>
+  <data name="Diag_Text" xml:space="preserve"><value>Lists the programs, services and drivers that hold a power request right now (powercfg /requests). Windows allows it only to administrators, so it asks for permission.</value></data>
+  <data name="Diag_Check" xml:space="preserve"><value>Check</value></data>
+  <data name="Diag_Cancelled" xml:space="preserve"><value>Cancelled: administrator permission was not given.</value></data>
+  <data name="Diag_Failed" xml:space="preserve"><value>Could not run powercfg.</value></data>
+  <data name="Diag_NoRequests" xml:space="preserve"><value>Nothing holds a power request: the computer may sleep by the Windows settings.</value></data>
+  <data name="Diag_OnlyOwn" xml:space="preserve"><value>Only CoffeCup itself keeps the computer awake.</value></data>
+  <data name="Diag_Found" xml:space="preserve"><value>Other programs, services or drivers holding a request: {0}</value></data>
+  <data name="Diag_ShowOutput" xml:space="preserve"><value>Full output</value></data>
+  <data name="Diag_OutputIntro" xml:space="preserve"><value>Output of powercfg /requests as Windows returned it.</value></data>
+  <data name="Diag_Category_DISPLAY" xml:space="preserve"><value>keeps the screen on</value></data>
+  <data name="Diag_Category_SYSTEM" xml:space="preserve"><value>prevents sleep</value></data>
+  <data name="Diag_Category_AWAYMODE" xml:space="preserve"><value>away mode</value></data>
+  <data name="Diag_Category_EXECUTION" xml:space="preserve"><value>keeps running</value></data>
+  <data name="Diag_Category_PERFBOOST" xml:space="preserve"><value>performance boost</value></data>
+  <data name="Diag_Category_ACTIVELOCKSCREEN" xml:space="preserve"><value>active lock screen</value></data>
   <data name="Settings_Hotkeys" xml:space="preserve"><value>Hotkeys</value></data>
   <data name="Hotkey_Enable" xml:space="preserve"><value>Global hotkeys</value></data>
   <data name="Hotkey_EnableHint" xml:space="preserve"><value>Work in any program. Click a field and press a combination; Backspace clears it.</value></data>

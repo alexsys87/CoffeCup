@@ -10,6 +10,8 @@ public sealed class WebServerTests
 {
     private static readonly string[] ExpectedActions = ["timer", "until", "on"];
 
+    private static readonly string[] ExpectedNewActions = ["toggle", "black-screen"];
+
     private sealed class FakeRemote : IAwakeRemote
     {
         public List<RemoteRequest> Requests { get; } = [];
@@ -157,7 +159,7 @@ public sealed class WebServerTests
         {
             Assert.Equal(HttpStatusCode.OK, (await client.PostAsync("/api/toggle", null)).StatusCode);
             Assert.Equal(HttpStatusCode.OK, (await client.PostAsync("/api/black-screen", null)).StatusCode);
-            Assert.Equal(new[] { "toggle", "black-screen" }, remote.Requests.Select(r => r.Action));
+            Assert.Equal(ExpectedNewActions, remote.Requests.Select(r => r.Action));
         }
     }
 

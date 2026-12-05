@@ -6,6 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="App_Title" xml:space="preserve"><value>CoffeCup</value></data>
   <data name="Cancel" xml:space="preserve"><value>Отмена</value></data>
+  <data name="Close" xml:space="preserve"><value>Закрыть</value></data>
   <data name="Error_Title" xml:space="preserve"><value>Ошибка</value></data>
   <data name="Nav_Home" xml:space="preserve"><value>Главная</value></data>
   <data name="Nav_Settings" xml:space="preserve"><value>Настройки</value></data>
@@ -13,6 +14,7 @@
   <data name="Nav_Triggers" xml:space="preserve"><value>Автоматически</value></data>
   <data name="Nav_Display" xml:space="preserve"><value>Экран</value></data>
   <data name="Nav_Web" xml:space="preserve"><value>Веб-интерфейс</value></data>
+  <data name="Nav_History" xml:space="preserve"><value>История</value></data>
   <data name="Home_Header" xml:space="preserve"><value>Кофе-брейк отменяется</value></data>
   <data name="Home_TurnOn" xml:space="preserve"><value>Не давать спать</value></data>
   <data name="Home_TurnOff" xml:space="preserve"><value>Выключить</value></data>
@@ -83,7 +85,15 @@
   <data name="Triggers_Network" xml:space="preserve"><value>Сетевой трафик</value></data>
   <data name="Triggers_NetworkHint" xml:space="preserve"><value>Не давать спать, пока принимается или передаётся не меньше {0} КБ/с (загрузки, торренты, резервные копии)</value></data>
   <data name="Triggers_Processes" xml:space="preserve"><value>Запущенные программы</value></data>
-  <data name="Triggers_ProcessesHint" xml:space="preserve"><value>Не давать спать, пока работает любой из этих процессов: по одному имени в строке, например python или ffmpeg</value></data>
+  <data name="Triggers_ProcessesHint" xml:space="preserve"><value>Не давать спать, пока работает любая из этих программ: по одному правилу в строке</value></data>
+  <data name="Triggers_ProcessesSyntax" xml:space="preserve"><value>ffmpeg — по имени процесса · python train.py — в командной строке должно быть «train.py» · * render.js — любой процесс с этим текстом в командной строке · "My App" --x — имя с пробелами · title:Rendering — окно, в заголовке которого есть этот текст. Регистр не важен.</value></data>
+  <data name="Triggers_MatchNow" xml:space="preserve"><value>Сейчас подходит: {0}</value></data>
+  <data name="Triggers_MatchNone" xml:space="preserve"><value>Сейчас ни одно правило не подходит</value></data>
+  <data name="Triggers_RunningButton" xml:space="preserve"><value>Запущенные программы…</value></data>
+  <data name="Triggers_RunningTitle" xml:space="preserve"><value>Запущенные программы</value></data>
+  <data name="Triggers_RunningIntro" xml:space="preserve"><value>Процессы с командными строками и заголовки открытых окон. Скопируйте отличительную часть в правило.</value></data>
+  <data name="Triggers_RunningNoCommandLine" xml:space="preserve"><value>Командная строка недоступна (системные процессы и процессы администратора):</value></data>
+  <data name="Triggers_RunningWindows" xml:space="preserve"><value>Окна:</value></data>
   <data name="Triggers_Timing" xml:space="preserve"><value>Задержки</value></data>
   <data name="Triggers_Sustain" xml:space="preserve"><value>Учитывать нагрузку через</value></data>
   <data name="Triggers_SustainHint" xml:space="preserve"><value>Столько нагрузка должна продержаться, чтобы считаться (программы учитываются сразу)</value></data>
@@ -224,6 +234,36 @@
   <data name="Update_CheckAutomaticallyDescription" xml:space="preserve"><value>Не чаще раза в сутки CoffeCup спрашивает у GitHub, вышел ли новый релиз. Без вашего согласия ничего не скачивается.</value></data>
   <data name="Update_IncludePrereleases" xml:space="preserve"><value>Предлагать предварительные версии</value></data>
   <data name="Update_IncludePrereleasesDescription" xml:space="preserve"><value>Предлагать и релизы, отмеченные на GitHub как предварительные. Они могут быть менее стабильны.</value></data>
+  <data name="History_Header" xml:space="preserve"><value>История</value></data>
+  <data name="History_Title" xml:space="preserve"><value>Почему компьютер не спал</value></data>
+  <data name="History_Hint" xml:space="preserve"><value>Когда и почему CoffeCup не давал компьютеру уснуть и когда Windows спала — за последние 7 дней.</value></data>
+  <data name="History_Today" xml:space="preserve"><value>Сегодня не давал спать: {0}</value></data>
+  <data name="History_Week" xml:space="preserve"><value>За 7 дней: {0}</value></data>
+  <data name="History_DayAwake" xml:space="preserve"><value>не спал {0}</value></data>
+  <data name="History_Slept" xml:space="preserve"><value>Windows спала</value></data>
+  <data name="History_Empty" xml:space="preserve"><value>Пока пусто: здесь появятся периоды, когда что-то не давало компьютеру уснуть.</value></data>
+  <data name="History_Clear" xml:space="preserve"><value>Очистить</value></data>
+  <data name="History_ClearTitle" xml:space="preserve"><value>Очистить историю?</value></data>
+  <data name="History_ClearMessage" xml:space="preserve"><value>Все записанные периоды будут удалены.</value></data>
+  <data name="Duration_LessThanMinute" xml:space="preserve"><value>&lt; 1 мин</value></data>
+  <data name="Duration_Minutes" xml:space="preserve"><value>{0} мин</value></data>
+  <data name="Duration_HoursMinutes" xml:space="preserve"><value>{0} ч {1} мин</value></data>
+  <data name="Diag_Title" xml:space="preserve"><value>Кто ещё не даёт компьютеру спать</value></data>
+  <data name="Diag_Text" xml:space="preserve"><value>Показывает программы, службы и драйверы, которые сейчас удерживают запрос питания (powercfg /requests). Windows разрешает это только администраторам, поэтому будет запрос разрешения.</value></data>
+  <data name="Diag_Check" xml:space="preserve"><value>Проверить</value></data>
+  <data name="Diag_Cancelled" xml:space="preserve"><value>Отменено: разрешение администратора не дано.</value></data>
+  <data name="Diag_Failed" xml:space="preserve"><value>Не удалось выполнить powercfg.</value></data>
+  <data name="Diag_NoRequests" xml:space="preserve"><value>Никто не удерживает запрос питания: компьютер может уснуть по настройкам Windows.</value></data>
+  <data name="Diag_OnlyOwn" xml:space="preserve"><value>Не даёт спать только сам CoffeCup.</value></data>
+  <data name="Diag_Found" xml:space="preserve"><value>Других программ, служб и драйверов с запросом: {0}</value></data>
+  <data name="Diag_ShowOutput" xml:space="preserve"><value>Полный вывод</value></data>
+  <data name="Diag_OutputIntro" xml:space="preserve"><value>Вывод powercfg /requests в том виде, как его вернула Windows.</value></data>
+  <data name="Diag_Category_DISPLAY" xml:space="preserve"><value>не даёт выключить экран</value></data>
+  <data name="Diag_Category_SYSTEM" xml:space="preserve"><value>не даёт уснуть</value></data>
+  <data name="Diag_Category_AWAYMODE" xml:space="preserve"><value>режим отсутствия</value></data>
+  <data name="Diag_Category_EXECUTION" xml:space="preserve"><value>продолжает работу</value></data>
+  <data name="Diag_Category_PERFBOOST" xml:space="preserve"><value>повышение производительности</value></data>
+  <data name="Diag_Category_ACTIVELOCKSCREEN" xml:space="preserve"><value>активный экран блокировки</value></data>
   <data name="Settings_Hotkeys" xml:space="preserve"><value>Горячие клавиши</value></data>
   <data name="Hotkey_Enable" xml:space="preserve"><value>Глобальные горячие клавиши</value></data>
   <data name="Hotkey_EnableHint" xml:space="preserve"><value>Работают в любой программе. Щёлкните поле и нажмите сочетание; Backspace очищает его.</value></data>

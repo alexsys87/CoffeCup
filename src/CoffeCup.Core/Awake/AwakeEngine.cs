@@ -36,6 +36,8 @@ public enum PowerBlock
 /// <param name="NetworkBytesPerSecond">Received + sent bytes per second over all adapters.</param>
 /// <param name="RunningProcesses">Names of running processes (without ".exe"), any case.</param>
 /// <param name="IdleTime">Time since the last keyboard or mouse input.</param>
+/// <param name="ProcessDetails">Processes with their command lines, read only for names that a command-line rule needs.</param>
+/// <param name="WindowTitles">Titles of visible windows, read only when a "title:" rule exists.</param>
 public sealed record MetricsSample(
     double? CpuPercent,
     double? GpuPercent,
@@ -43,7 +45,9 @@ public sealed record MetricsSample(
     IReadOnlyCollection<string> RunningProcesses,
     TimeSpan IdleTime,
     bool OnBattery = false,
-    int? BatteryPercent = null)
+    int? BatteryPercent = null,
+    IReadOnlyCollection<ProcessDetail>? ProcessDetails = null,
+    IReadOnlyCollection<string>? WindowTitles = null)
 {
     public static MetricsSample Empty { get; } = new(null, null, null, [], TimeSpan.Zero);
 }
@@ -205,7 +209,7 @@ public sealed class AwakeEngine
             reasons.Add(AwakeReason.Network);
         }
 
-        var running = t.ProcessesEnabled ? FindWatchedProcess(t.Processes, sample.RunningProcesses) : null;
+        var running = t.ProcessesEnabled ? ProcessRule.FindMatch(ParseRules(t.Processes), sample) : null;
         if (running != null)
         {
             LastProcess = running;
@@ -281,16 +285,9 @@ public sealed class AwakeEngine
         return n.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? n[..^4] : n;
     }
 
-    private static string? FindWatchedProcess(IEnumerable<string> watched, IReadOnlyCollection<string> running)
-    {
-        if (running.Count == 0)
-        {
-            return null;
-        }
-
-        var set = new HashSet<string>(running.Select(NormalizeProcessName), StringComparer.OrdinalIgnoreCase);
-        return watched.Select(NormalizeProcessName).FirstOrDefault(w => w.Length > 0 && set.Contains(w));
-    }
+    /// <summary>The usable rules of <see cref="TriggerSettings.Processes"/> (lines that do not parse are skipped).</summary>
+    public static IReadOnlyList<ProcessRule> ParseRules(IEnumerable<string>? lines) =>
+        lines?.Select(ProcessRule.Parse).OfType<ProcessRule>().ToList() ?? [];
 
     private static PowerBlock PowerBlockFor(PowerSettings power, MetricsSample sample)
     {

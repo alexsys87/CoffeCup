@@ -12,28 +12,50 @@ public sealed class MetricsSampler : IDisposable
     private readonly Lazy<GpuMeter> _gpu = new(() => new GpuMeter());
     private readonly NetworkMeter _network = new();
     private IReadOnlyCollection<string> _processes = [];
+    private IReadOnlyCollection<ProcessDetail>? _details;
+    private IReadOnlyCollection<string>? _titles;
     private DateTime _processesAt = DateTime.MinValue;
 
     public bool GpuAvailable => _gpu.IsValueCreated && _gpu.Value.IsAvailable;
 
-    public MetricsSample Sample(bool wantProcesses)
+    /// <param name="rules">Rules of the "running programs" trigger; empty when the trigger is off.</param>
+    public MetricsSample Sample(IReadOnlyList<ProcessRule> rules)
     {
         var now = DateTime.UtcNow;
-        if (wantProcesses && now - _processesAt >= ProcessInterval)
+        if (rules.Count > 0 && now - _processesAt >= ProcessInterval)
         {
             _processes = ProcessList.RunningNames();
+            _details = ReadDetails(rules);
+            _titles = rules.Any(r => r.Kind == ProcessRuleKind.WindowTitle) ? ProcessInspector.WindowTitles() : null;
             _processesAt = now;
         }
-        else if (!wantProcesses)
+        else if (rules.Count == 0)
         {
             _processes = [];
+            _details = null;
+            _titles = null;
         }
 
         var power = NativeMethods.GetSystemPowerStatus(out var status) ? status : default;
         var onBattery = power.ACLineStatus == 0;
         int? charge = power.BatteryLifePercent is <= 100 ? power.BatteryLifePercent : null;
 
-        return new MetricsSample(_cpu.Sample(), _gpu.Value.Sample(), _network.Sample(), _processes, IdleTime(), onBattery, charge);
+        return new MetricsSample(_cpu.Sample(), _gpu.Value.Sample(), _network.Sample(), _processes, IdleTime(), onBattery, charge, _details, _titles);
+    }
+
+    /// <summary>Command lines only of the processes the rules name (of all for a "*" rule).</summary>
+    private static List<ProcessDetail>? ReadDetails(IReadOnlyList<ProcessRule> rules)
+    {
+        var needed = rules.Where(r => r.NeedsCommandLine).ToList();
+        if (needed.Count == 0)
+        {
+            return null;
+        }
+
+        var names = needed.Any(r => r.Name == ProcessRule.AnyName)
+            ? null
+            : new HashSet<string>(needed.Select(r => r.Name), StringComparer.OrdinalIgnoreCase);
+        return ProcessInspector.Details(names);
     }
 
     public static TimeSpan IdleTime()
